@@ -14,7 +14,6 @@ static_library("browser") {
     "pref_names.h",
     "prefs.cc",
     "prefs.h",
-    "storage_partition_constants.h",
   ]
 
   public_deps = [ "//brave/components/containers/core/mojom" ]
