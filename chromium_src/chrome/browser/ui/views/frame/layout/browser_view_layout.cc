@@ -4,13 +4,15 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 #include "brave/browser/ui/views/frame/brave_browser_view_layout.h"
+#include "brave/browser/ui/views/frame/layout/brave_browser_view_tabbed_layout_impl.h"
 #include "chrome/browser/ui/views/frame/layout/browser_view_layout_impl.h"
+#include "chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.h"
 
-#define BrowserViewLayoutImpl BraveBrowserViewLayout
+#define BrowserViewTabbedLayoutImpl BraveBrowserViewTabbedLayoutImpl
 
 #include <chrome/browser/ui/views/frame/layout/browser_view_layout.cc>
 
-#undef BrowserViewLayoutImpl
+#undef BrowserViewTabbedLayoutImpl
 
 void BrowserViewLayout::NotifyDialogPositionRequiresUpdate() {
   dialog_host_->NotifyPositionRequiresUpdate();

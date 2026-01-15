@@ -28,7 +28,6 @@
 #include "chrome/browser/ui/web_applications/app_browser_controller.h"
 
 #define InfoBarContainerView BraveInfoBarContainerView
-#define BrowserViewLayout BraveBrowserViewLayout
 #define ToolbarView BraveToolbarView
 #define HorizontalTabStripRegionView BraveHorizontalTabStripRegionView
 #define BookmarkBarView BraveBookmarkBarView
@@ -74,7 +73,6 @@
 #undef BookmarkBarView
 #undef HorizontalTabStripRegionView
 #undef ToolbarView
-#undef BrowserViewLayout
 #undef InfoBarContainerView
 #undef BRAVE_BROWSER_VIEW_LAYOUT_CONVERTED_HIT_TEST
 

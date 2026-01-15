@@ -25,7 +25,6 @@
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/layout/browser_view_layout_delegate.h"
 #include "chrome/browser/ui/views/infobars/infobar_container_view.h"
-#include "chrome/browser/ui/views/side_panel/side_panel_ui.h"
 #include "components/bookmarks/common/bookmark_pref_names.h"
 #include "ui/views/border.h"
 #include "ui/views/view_class_properties.h"
@@ -43,8 +42,7 @@ BraveBrowserViewTabbedLayoutImpl::BraveBrowserViewTabbedLayoutImpl(
     BrowserViewLayoutViews views)
     : BrowserViewTabbedLayoutImpl(std::move(delegate),
                                   browser,
-                                  std::move(views)) {
-}
+                                  std::move(views)) {}
 
 BraveBrowserViewTabbedLayoutImpl::~BraveBrowserViewTabbedLayoutImpl() = default;
 
@@ -98,44 +96,68 @@ BraveBrowserViewTabbedLayoutImpl::CalculateProposedLayout(
   ProposedLayout layout =
       BrowserViewTabbedLayoutImpl::CalculateProposedLayout(params);
 
-  // 2. Handle vertical tab strip - skip horizontal tabstrip layout if needed
-  if (ShouldShowVerticalTabs()) {
-    // Hide horizontal tabstrip if vertical tabs are shown
-    if (const auto* tabstrip_layout =
-            layout.GetLayoutFor(views().horizontal_tab_strip_region_view)) {
-      const_cast<ProposedLayout*>(tabstrip_layout)->visibility = false;
-    }
+  // 2. Retrieve contents container proposed bounds.
+  auto* contents_layout = layout.GetLayoutFor(views().contents_container);
+  CHECK(contents_layout);
+
+  // 5. Handle contents background - contents background should be laid out
+  // before other views like sidebar or vertical tab strip in order to cover the
+  // entire contents area that contains sidebar. Otherwise, we would have hole
+  // between contents background and sidebar when using rounded corners.
+  if (views().contents_background && contents_layout) {
+    layout.AddChild(views().contents_background, contents_layout->bounds);
   }
 
-  // 3. Handle sidebar and adjust contents container bounds
-  const auto* contents_layout_const =
-      layout.GetLayoutFor(views().contents_container);
-  if (contents_layout_const && views().sidebar_container) {
-    gfx::Rect contents_bounds = contents_layout_const->bounds;
-    const_cast<BraveBrowserViewTabbedLayoutImpl*>(this)->LayoutSideBar(
-        contents_bounds);
-    const_cast<ProposedLayout*>(contents_layout_const)->bounds =
-        contents_bounds;
-  }
-
-  // 4. Handle contents background
-  if (views().contents_background && contents_layout_const) {
-    layout.AddChild(views().contents_background, contents_layout_const->bounds);
-  }
-
-  // 5. Handle vertical tab strip insets for contents container
-  if (contents_layout_const && views().vertical_tab_strip_host &&
-      ShouldShowVerticalTabs()) {
+  // 3. Apply vertical tab strip insets for contents container BEFORE laying out
+  // sidebar, so the sidebar is positioned adjacent to (not underneath) the
+  // vertical tab strip when it's on the right. This is because sidebar is
+  // laid out depending on the contents_layout->bounds.
+  if (views().vertical_tab_strip_host && delegate().ShouldShowVerticalTabs()) {
     // Both vertical tab impls should not be enabled together.
     CHECK(!tabs::IsVerticalTabsFeatureEnabled());
-    gfx::Insets insets = GetInsetsConsideringVerticalTabHost();
-    const_cast<ProposedLayout*>(contents_layout_const)->bounds.Inset(insets);
+    contents_layout->bounds.Inset(GetInsetsConsideringVerticalTabHost());
   }
 
-  // 6. Update contents container insets (margins)
-  if (contents_layout_const) {
-    const_cast<BraveBrowserViewTabbedLayoutImpl*>(this)
-        ->UpdateContentsContainerInsets(layout);
+  if (views().webui_tab_strip && views().webui_tab_strip->GetVisible()) {
+    // The WebUI tab strip container should "push" the tab contents down without
+    // resizing it.
+    contents_layout->bounds.Inset(
+        gfx::Insets().set_bottom(-views().webui_tab_strip->size().height()));
+  }
+
+  // 4. Handle sidebar and adjust contents container bounds. This should be done
+  // BEFORE calling `InsetContentsContainerBounds()` so that the contents
+  // container's final bounds is updated considering the sidebar's bounds.
+  CalculateSideBarLayout(layout, params);
+
+  // 6. Update contents container bounds considering other views like sidebar
+  // and vertical tab strip. when the other views are visible, contents
+  // container's final bounds will be smaller than the original bounds.
+  InsetContentsContainerBounds(layout);
+
+  // 7. Proposed layout for the Brave vertical tab strip host.
+  if (delegate().ShouldShowVerticalTabs()) {
+    CalculateBraveVerticalTabStripLayout(layout, params);
+  } else {
+    // This is Brave specific view so the layout shouldn't be populated by
+    // upstream's logic.
+    CHECK(views().vertical_tab_strip_host);
+    CHECK(!layout.GetLayoutFor(views().vertical_tab_strip_host));
+    layout.AddChild(views().vertical_tab_strip_host, gfx::Rect());
+  }
+
+
+  // etc. Adjust infobar layout if vertical tabs are shown. i.e. sets insets to
+  // infobar_container considering vertical tab strip. On macOS, the insets can
+  // have bottom insets but it doesn't need for info bar.
+  if (views().vertical_tab_strip_host && delegate().IsInfobarVisible()) {
+    auto* infobar_layout = layout.GetLayoutFor(views().infobar_container);
+    CHECK(infobar_layout);
+    if (infobar_layout && infobar_layout->visibility.value_or(true)) {
+      gfx::Insets insets = GetInsetsConsideringVerticalTabHost();
+      insets.set_bottom(0);
+      infobar_layout->bounds.Inset(insets);
+    }
   }
 
   return layout;
@@ -149,24 +171,17 @@ gfx::Rect BraveBrowserViewTabbedLayoutImpl::CalculateTopContainerLayout(
   gfx::Rect bounds = BrowserViewTabbedLayoutImpl::CalculateTopContainerLayout(
       layout, params, needs_exclusion);
 
-  // 2. Adjust bookmark bar layout if vertical tabs are shown
-  if (const_cast<BraveBrowserViewTabbedLayoutImpl*>(this)
-          ->ShouldPushBookmarkBarForVerticalTabs()) {
-    const auto* bookmark_layout = layout.GetLayoutFor(views().bookmark_bar);
+  // 2. Adjust bookmark bar layout if vertical tabs are shown. i.e. sets insets
+  // to bookmark_bar considering vertical tab strip. On macOS, the insets can
+  // have bottom insets but it doesn't need for info bar.
+  if (ShouldPushBookmarkBarForVerticalTabs()) {
+    auto* bookmark_layout = layout.GetLayoutFor(views().bookmark_bar);
+    // bookmark layout should be populated by upstream's logic.
+    CHECK(bookmark_layout);
     if (bookmark_layout && bookmark_layout->visibility.value_or(true)) {
       gfx::Insets insets = GetInsetsConsideringVerticalTabHost();
       insets.set_bottom(0);
-      const_cast<ProposedLayout*>(bookmark_layout)->bounds.Inset(insets);
-    }
-  }
-
-  // 3. Adjust infobar layout if vertical tabs are shown
-  if (views().vertical_tab_strip_host && delegate().IsInfobarVisible()) {
-    const auto* infobar_layout = layout.GetLayoutFor(views().infobar_container);
-    if (infobar_layout && infobar_layout->visibility.value_or(true)) {
-      gfx::Insets insets = GetInsetsConsideringVerticalTabHost();
-      insets.set_bottom(0);
-      const_cast<ProposedLayout*>(infobar_layout)->bounds.Inset(insets);
+      bookmark_layout->bounds.Inset(insets);
     }
   }
 
@@ -176,80 +191,82 @@ gfx::Rect BraveBrowserViewTabbedLayoutImpl::CalculateTopContainerLayout(
 void BraveBrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
     const BrowserLayoutParams& params) {
   BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(params);
-
-  // Layout vertical tabs after the main layout is applied
-  LayoutVerticalTabs();
+  UpdateInsetsForVerticalTabStrip();
+  UpdateMarginsForSideBar();
 }
 
-void BraveBrowserViewTabbedLayoutImpl::LayoutVerticalTabs() {
-  if (!views().vertical_tab_strip_host) {
+void BraveBrowserViewTabbedLayoutImpl::CalculateBraveVerticalTabStripLayout(
+    ProposedLayout& layout,
+    const BrowserLayoutParams& params) const {
+  CHECK(views().vertical_tab_strip_host);
+
+  // This is Brave specific view so the layout shouldn't be populated by
+  CHECK(!layout.GetLayoutFor(views().vertical_tab_strip_host));
+
+  if (!delegate().ShouldShowVerticalTabs()) {
+    layout.AddChild(views().vertical_tab_strip_host, gfx::Rect());
     return;
   }
 
-  if (!browser() || !tabs::utils::ShouldShowBraveVerticalTabs(browser())) {
-    views().vertical_tab_strip_host->SetBorder(nullptr);
-    views().vertical_tab_strip_host->SetBoundsRect({});
-    return;
-  }
-
-  auto get_vertical_tabs_top = [&]() {
+  // Compute the top edge based on the proposed bounds of bookmark/infobar/top
+  // container, not the current view bounds.
+  auto get_vertical_tabs_top = [&]() -> int {
     if (ShouldPushBookmarkBarForVerticalTabs()) {
-      return views().bookmark_bar->y();
+      CHECK(views().bookmark_bar);
+      auto* bookmark_layout = layout.GetLayoutFor(views().bookmark_bar);
+      CHECK(bookmark_layout);
+      return bookmark_layout->bounds.y();
     }
+
     if (delegate().IsInfobarVisible()) {
-      return views().infobar_container->y();
+      CHECK(views().infobar_container);
+      const auto* infobar_layout =
+          layout.GetLayoutFor(views().infobar_container);
+      CHECK(infobar_layout);
+      return infobar_layout->bounds.y();
     }
-    return views().top_container->bounds().bottom() -
-           GetContentsMargins().top();
+
+    CHECK(views().top_container);
+    auto* top_container_layout = layout.GetLayoutFor(views().top_container);
+    CHECK(top_container_layout);
+    return top_container_layout->bounds.bottom() - GetContentsMargins().top();
   };
 
   gfx::Rect vertical_tab_strip_bounds = views().browser_view->GetLocalBounds();
-  vertical_tab_strip_bounds.SetVerticalBounds(get_vertical_tabs_top(),
-                                              views().browser_view->height());
-  gfx::Insets insets;
-#if !BUILDFLAG(IS_LINUX)
-  // When the bookmark bar is adjacent to the tabstrip, the separator between
-  // the bookmark bar and the content area will also be adjacent, instead of
-  // above. In order to avoid tabstrip position changes when switching to a
-  // different tab, add some spacing as if the separator were above and
-  // invisible.
-  if (views().top_container_separator &&
-      ShouldPushBookmarkBarForVerticalTabs()) {
-    insets.set_top(
-        views().top_container_separator->GetPreferredSize().height());
-  }
-#endif  // BUILDFLAG(IS_LINUX)
+  vertical_tab_strip_bounds.SetVerticalBounds(
+      get_vertical_tabs_top(), vertical_tab_strip_bounds.bottom());
 
+  // Account for any additional frame-border insets on Mac.
+  gfx::Insets insets;
 #if BUILDFLAG(IS_MAC)
   insets = AddVerticalTabFrameBorderInsets(insets);
 #endif
 
-  if (insets.IsEmpty()) {
-    views().vertical_tab_strip_host->SetBorder(nullptr);
-  } else {
-    views().vertical_tab_strip_host->SetBorder(
-        views::CreateEmptyBorder(insets));
-  }
-
-  const auto width =
+  const int width =
       views().vertical_tab_strip_host->GetPreferredSize().width() +
       insets.width();
-  if (browser() && tabs::utils::IsVerticalTabOnRight(browser())) {
+  if (delegate().IsVerticalTabOnRight()) {
     vertical_tab_strip_bounds.set_x(vertical_tab_strip_bounds.right() - width);
   }
   vertical_tab_strip_bounds.set_width(width);
-  views().vertical_tab_strip_host->SetBoundsRect(vertical_tab_strip_bounds);
+
+  layout.AddChild(views().vertical_tab_strip_host, vertical_tab_strip_bounds);
 }
 
-void BraveBrowserViewTabbedLayoutImpl::LayoutSideBar(
-    gfx::Rect& contents_bounds) {
+void BraveBrowserViewTabbedLayoutImpl::CalculateSideBarLayout(
+    ProposedLayout& layout,
+    const BrowserLayoutParams& params) const {
   if (!views().sidebar_container) {
     return;
   }
 
+  auto* contents_layout = layout.GetLayoutFor(views().contents_container);
+  CHECK(contents_layout);
+
+  gfx::Rect contents_bounds = contents_layout->bounds;
+
   gfx::Rect sidebar_bounds = contents_bounds;
   sidebar_bounds.set_width(GetIdealSideBarWidth(contents_bounds.width()));
-
   contents_bounds.set_width(contents_bounds.width() - sidebar_bounds.width());
 
 #if BUILDFLAG(IS_MAC)
@@ -269,8 +286,8 @@ void BraveBrowserViewTabbedLayoutImpl::LayoutSideBar(
 
     // When vertical tabs and the sidebar are adjacent, add a separator between
     // them.
-    if (browser() && tabs::utils::ShouldShowBraveVerticalTabs(browser()) &&
-        views().sidebar_separator && !sidebar_bounds.IsEmpty()) {
+    if (delegate().ShouldShowVerticalTabs() && views().sidebar_separator &&
+        !sidebar_bounds.IsEmpty()) {
       separator_bounds = sidebar_bounds;
       separator_bounds.set_width(kSidebarSeparatorWidth);
       separator_bounds.Inset(gfx::Insets::VH(kSidebarSeparatorMargin, 0));
@@ -283,136 +300,42 @@ void BraveBrowserViewTabbedLayoutImpl::LayoutSideBar(
     sidebar_bounds.set_x(contents_bounds.right());
   }
 
-  gfx::Insets panel_margins = GetContentsMargins();
-  if (browser() &&
-      BraveBrowserView::ShouldUseBraveWebViewRoundedCornersForContents(
-          browser())) {
-    // In rounded mode, there is already a gap between the sidebar and the main
-    // contents view, so we only remove from the margin from that side (we need
-    // to keep it between the sidebar controls and the sidebar content).
-    if (on_left) {
-      panel_margins.set_right(0);
-    } else {
-      panel_margins.set_left(0);
-    }
-  } else {
-    // Side panel doesn't need margin as sidebar UI and contents container
-    // will have margins if needed.
-    panel_margins.set_left_right(0, 0);
-  }
-  views().sidebar_container->side_panel()->SetProperty(views::kMarginsKey,
-                                                       panel_margins);
+  // Apply the updated contents bounds via ProposedLayout.
+  contents_layout->bounds = contents_bounds;
 
-  views().sidebar_container->SetBoundsRect(
-      views().browser_view->GetMirroredRect(sidebar_bounds));
+  // Update sidebar bounds via ProposedLayout.
+  const gfx::Rect mirrored_sidebar_bounds =
+      views().browser_view->GetMirroredRect(sidebar_bounds);
+  // This is Brave specific view so the layout shouldn't be populated by
+  // upstream's logic.
+  CHECK(views().sidebar_container);
+  layout.AddChild(views().sidebar_container, mirrored_sidebar_bounds);
 
+  // Sidebar separator bounds/visibility via ProposedLayout. The separator could
+  // be null when IsBraveWebViewRoundedCornersEnabled() is false.
   if (views().sidebar_separator) {
+    // This is Brave specific view so the layout shouldn't be populated by
+    // upstream's logic.
+    CHECK(!layout.GetLayoutFor(views().sidebar_separator));
+
     if (separator_bounds.IsEmpty()) {
-      views().sidebar_separator->SetVisible(false);
+      layout.AddChild(views().sidebar_separator, gfx::Rect(),
+                      /*visibility=*/false);
     } else {
-      views().sidebar_separator->SetBoundsRect(
-          views().browser_view->GetMirroredRect(separator_bounds));
-      views().sidebar_separator->SetVisible(true);
+      layout.AddChild(views().sidebar_separator,
+                      views().browser_view->GetMirroredRect(separator_bounds),
+                      /*visibility=*/true);
     }
   }
 }
 
-gfx::Insets BraveBrowserViewTabbedLayoutImpl::GetContentsMargins() const {
-  if (!browser() ||
-      !BraveBrowserView::ShouldUseBraveWebViewRoundedCornersForContents(
-          browser())) {
-    return {};
-  }
-
-  if (IsFullscreenForTab()) {
-    return {};
-  }
-
-  gfx::Insets margins(BraveContentsViewUtil::kMarginThickness);
-
-  // If there is a visible view above the contents container, then there is no
-  // need for a top margin.
-  BrowserView* browser_view = static_cast<BrowserView*>(views().browser_view);
-  if (browser_view->GetTabStripVisible() || browser_view->IsToolbarVisible() ||
-      browser_view->IsBookmarkBarVisible() || delegate().IsInfobarVisible()) {
-    margins.set_top(0);
-  }
-
-  return margins;
-}
-
-bool BraveBrowserViewTabbedLayoutImpl::IsFullscreenForBrowser() const {
-  if (!browser()) {
-    return false;
-  }
-  ExclusiveAccessManager* exclusive_access_manager =
-      const_cast<Browser*>(browser())->GetFeatures().exclusive_access_manager();
-  if (!exclusive_access_manager) {
-    return false;
-  }
-  auto* fullscreen_controller =
-      exclusive_access_manager->fullscreen_controller();
-  return fullscreen_controller &&
-         fullscreen_controller->IsFullscreenForBrowser();
-}
-
-bool BraveBrowserViewTabbedLayoutImpl::IsFullscreenForTab() const {
-  if (!browser()) {
-    return false;
-  }
-  ExclusiveAccessManager* exclusive_access_manager =
-      const_cast<Browser*>(browser())->GetFeatures().exclusive_access_manager();
-  if (!exclusive_access_manager) {
-    return false;
-  }
-  auto* fullscreen_controller =
-      exclusive_access_manager->fullscreen_controller();
-  return fullscreen_controller &&
-         fullscreen_controller->IsWindowFullscreenForTabOrPending();
-}
-
-bool BraveBrowserViewTabbedLayoutImpl::ShouldPushBookmarkBarForVerticalTabs() {
-  CHECK(views().vertical_tab_strip_host)
-      << "This method is used only when vertical tab strip host is set";
-
-  // This can happen when bookmarks bar is visible on NTP. In this case
-  // we should lay out vertical tab strip next to bookmarks bar so that
-  // the tab strip doesn't move when changing the active tab.
-  return views().bookmark_bar && browser() &&
-         !browser()->profile()->GetPrefs()->GetBoolean(
-             bookmarks::prefs::kShowBookmarkBar) &&
-         delegate().IsBookmarkBarVisible();
-}
-
-gfx::Insets
-BraveBrowserViewTabbedLayoutImpl::GetInsetsConsideringVerticalTabHost() const {
-  CHECK(views().vertical_tab_strip_host)
-      << "This method is used only when vertical tab strip host is set";
-  gfx::Insets insets;
-  if (browser() && tabs::utils::IsVerticalTabOnRight(browser())) {
-    insets.set_right(
-        views().vertical_tab_strip_host->GetPreferredSize().width());
-  } else {
-    insets.set_left(
-        views().vertical_tab_strip_host->GetPreferredSize().width());
-  }
-
-#if BUILDFLAG(IS_MAC)
-  insets = AddFrameBorderInsets(insets);
-#endif
-
-  return insets;
-}
-
-void BraveBrowserViewTabbedLayoutImpl::UpdateContentsContainerInsets(
-    ProposedLayout& layout) {
-  const auto* contents_layout_const =
-      layout.GetLayoutFor(views().contents_container);
-  if (!contents_layout_const) {
+void BraveBrowserViewTabbedLayoutImpl::InsetContentsContainerBounds(
+    ProposedLayout& layout) const {
+  auto* contents_layout = layout.GetLayoutFor(views().contents_container);
+  if (!contents_layout) {
     return;
   }
 
-  auto* contents_layout = const_cast<ProposedLayout*>(contents_layout_const);
   gfx::Rect contents_container_bounds = contents_layout->bounds;
 
   // Control contents's margin with sidebar & vertical tab state.
@@ -420,7 +343,7 @@ void BraveBrowserViewTabbedLayoutImpl::UpdateContentsContainerInsets(
 
   // Don't need to have additional contents margin for rounded corners
   // in tab-initiated fullscreen. Web contents occupies whole screen.
-  if (IsFullscreenForTab()) {
+  if (delegate().IsFullscreenForTab()) {
     contents_container_bounds.Inset(contents_margins);
     contents_layout->bounds = contents_container_bounds;
     return;
@@ -429,26 +352,23 @@ void BraveBrowserViewTabbedLayoutImpl::UpdateContentsContainerInsets(
   // In rounded corners mode, we need to include a little margin so we have
   // somewhere to draw the shadow.
   int contents_margin_for_rounded_corners =
-      browser()
-          ? BraveContentsViewUtil::GetRoundedCornersWebViewMargin(browser())
+      delegate().ShouldUseBraveWebViewRoundedCornersForContents()
+          ? delegate().GetRoundedCornersWebViewMargin()
           : 0;
 
   // Due to vertical tab's padding(tabs::kMarginForVerticalTabContainers), we
   // can see some space between vertical tab and contents. However, If we don't
   // have margin from contents, vertical tab side contents shadow isn't visible.
   // So, having half of margin from vertical tab and half from contents.
-  if (browser() && tabs::utils::ShouldShowBraveVerticalTabs(browser()) &&
+  if (delegate().ShouldShowVerticalTabs() &&
       (views().vertical_tab_strip_host &&
        views().vertical_tab_strip_host->GetPreferredSize().width() != 0) &&
-      !IsFullscreenForBrowser()) {
+      !delegate().IsFullscreenForBrowser()) {
     const int margin_with_vertical_tab =
-        browser()
-            ? BraveBrowserView::ShouldUseBraveWebViewRoundedCornersForContents(
-                  browser())
-                  ? (tabs::kMarginForVerticalTabContainers / 2)
-                  : 0
+        delegate().ShouldUseBraveWebViewRoundedCornersForContents()
+            ? (tabs::kMarginForVerticalTabContainers / 2)
             : 0;
-    if (browser() && tabs::utils::IsVerticalTabOnRight(browser())) {
+    if (delegate().IsVerticalTabOnRight()) {
       contents_margins.set_right(margin_with_vertical_tab);
     } else {
       contents_margins.set_left(margin_with_vertical_tab);
@@ -457,8 +377,7 @@ void BraveBrowserViewTabbedLayoutImpl::UpdateContentsContainerInsets(
 
   // If side panel is shown, contents container should have margin
   // because panel doesn't have margin.
-  if (browser() && browser()->GetFeatures().side_panel_ui()->GetCurrentEntryId(
-                       SidePanelEntry::PanelType::kContent)) {
+  if (delegate().IsContentTypeSidePanelVisible()) {
     contents_container_bounds.Inset(contents_margins);
     contents_layout->bounds = contents_container_bounds;
     return;
@@ -485,10 +404,117 @@ void BraveBrowserViewTabbedLayoutImpl::UpdateContentsContainerInsets(
   contents_layout->bounds = contents_container_bounds;
 }
 
-bool BraveBrowserViewTabbedLayoutImpl::ShouldShowVerticalTabs() const {
-  return browser() && tabs::utils::ShouldShowBraveVerticalTabs(browser()) &&
-         views().vertical_tab_strip_host &&
-         !tabs::IsVerticalTabsFeatureEnabled();
+void BraveBrowserViewTabbedLayoutImpl::UpdateInsetsForVerticalTabStrip() {
+  // Update visual-only properties after layout has been applied.
+  // The vertical tab strip host bounds are handled via ProposedLayout.
+  if (!views().vertical_tab_strip_host) {
+    return;
+  }
+
+  if (!delegate().ShouldShowVerticalTabs()) {
+    views().vertical_tab_strip_host->SetBorder(nullptr);
+    return;
+  }
+
+  gfx::Insets insets;
+#if !BUILDFLAG(IS_LINUX)
+  // When the bookmark bar is adjacent to the tabstrip, the separator between
+  // the bookmark bar and the content area will also be adjacent, instead of
+  // above. In order to avoid tabstrip position changes when switching to a
+  // different tab, add some spacing as if the separator were above and
+  // invisible.
+  if (views().top_container_separator &&
+      ShouldPushBookmarkBarForVerticalTabs()) {
+    insets.set_top(
+        views().top_container_separator->GetPreferredSize().height());
+  }
+#endif  // BUILDFLAG(IS_LINUX)
+
+#if BUILDFLAG(IS_MAC)
+  insets = AddVerticalTabFrameBorderInsets(insets);
+#endif
+
+  views().vertical_tab_strip_host->SetBorder(
+      insets.IsEmpty() ? nullptr : views::CreateEmptyBorder(insets));
+}
+
+void BraveBrowserViewTabbedLayoutImpl::UpdateMarginsForSideBar() {
+  if (!views().sidebar_container ||
+      !views().sidebar_container->IsSidebarVisible()) {
+    return;
+  }
+
+  gfx::Insets panel_margins = GetContentsMargins();
+  const bool on_left = views().sidebar_container->sidebar_on_left();
+  if (delegate().ShouldUseBraveWebViewRoundedCornersForContents()) {
+    // In rounded mode, there is already a gap between the sidebar and the main
+    // contents view, so we only remove from the margin from that side (we need
+    // to keep it between the sidebar controls and the sidebar content).
+    if (on_left) {
+      panel_margins.set_right(0);
+    } else {
+      panel_margins.set_left(0);
+    }
+  } else {
+    // Side panel doesn't need margin as sidebar UI and contents container
+    // will have margins if needed.
+    panel_margins.set_left_right(0, 0);
+  }
+  views().sidebar_container->side_panel()->SetProperty(views::kMarginsKey,
+                                                       panel_margins);
+}
+
+gfx::Insets BraveBrowserViewTabbedLayoutImpl::GetContentsMargins() const {
+  if (!delegate().ShouldUseBraveWebViewRoundedCornersForContents()) {
+    return {};
+  }
+
+  if (delegate().IsFullscreenForTab()) {
+    return {};
+  }
+
+  gfx::Insets margins(BraveContentsViewUtil::kMarginThickness);
+
+  // If there is a visible view above the contents container, then there is no
+  // need for a top margin.
+  if (delegate().ShouldDrawTabStrip() || delegate().IsToolbarVisible() ||
+      delegate().IsBookmarkBarVisible() || delegate().IsInfobarVisible()) {
+    margins.set_top(0);
+  }
+
+  return margins;
+}
+
+bool BraveBrowserViewTabbedLayoutImpl::ShouldPushBookmarkBarForVerticalTabs()
+    const {
+  CHECK(views().vertical_tab_strip_host)
+      << "This method is used only when vertical tab strip host is set";
+
+  // This can happen when bookmarks bar is visible on NTP. In this case
+  // we should lay out vertical tab strip next to bookmarks bar so that
+  // the tab strip doesn't move when changing the active tab.
+  return views().bookmark_bar && !delegate().IsBookmarkBarOnByPref() &&
+         delegate().IsBookmarkBarVisible();
+}
+
+gfx::Insets
+BraveBrowserViewTabbedLayoutImpl::GetInsetsConsideringVerticalTabHost() const {
+  CHECK(views().vertical_tab_strip_host)
+      << "This method is used only when vertical tab strip host is set";
+  gfx::Insets insets;
+  if (delegate().IsVerticalTabOnRight()) {
+    insets.set_right(
+        views().vertical_tab_strip_host->GetPreferredSize().width());
+  } else {
+    insets.set_left(
+        views().vertical_tab_strip_host->GetPreferredSize().width());
+  }
+
+#if BUILDFLAG(IS_MAC)
+  insets = AddFrameBorderInsets(insets);
+#endif
+
+  return insets;
 }
 
 #if BUILDFLAG(IS_MAC)
@@ -496,9 +522,8 @@ gfx::Insets BraveBrowserViewTabbedLayoutImpl::AddFrameBorderInsets(
     const gfx::Insets& insets) const {
   // We need more care about frame border when vertical tab is visible.
   // Frame border is not drawn in fullscreen.
-  BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser());
-  if (!browser() || !tabs::utils::ShouldShowVerticalTabs(browser()) ||
-      (browser_view && browser_view->IsFullscreen())) {
+  if (!delegate().ShouldShowVerticalTabs() ||
+      delegate().IsFullscreenForBrowser()) {
     return insets;
   }
 
@@ -516,16 +541,14 @@ gfx::Insets BraveBrowserViewTabbedLayoutImpl::AddFrameBorderInsets(
 
 gfx::Insets BraveBrowserViewTabbedLayoutImpl::AddVerticalTabFrameBorderInsets(
     const gfx::Insets& insets) const {
-  BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser());
-  if (!browser() || !tabs::utils::ShouldShowVerticalTabs(browser()) ||
-      (browser_view && browser_view->IsFullscreen())) {
+  if (!delegate().ShouldShowVerticalTabs() || delegate().IsFullscreen()) {
     return insets;
   }
 
   // For frame border drawn by OS. Vertical tabstrip's widget shouldn't cover
   // that line.
   gfx::Insets insets_for_frame_border;
-  if (tabs::utils::IsVerticalTabOnRight(browser())) {
+  if (delegate().IsVerticalTabOnRight()) {
     insets_for_frame_border.set_right(1);
   } else {
     insets_for_frame_border.set_left(1);

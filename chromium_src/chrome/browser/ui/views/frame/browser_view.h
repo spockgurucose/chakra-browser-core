@@ -22,7 +22,6 @@
   virtual bool IsWebPanelContents(content::WebContents* contents)
 
 #define BrowserWindow BraveBrowserWindow
-#define BrowserViewLayout BraveBrowserViewLayout
 #define BookmarkBarView BraveBookmarkBarView
 
 #define MaybeShowReadingListInSidePanelIPH \
@@ -67,7 +66,6 @@
 #undef MaybeUpdateDevtools
 #undef MaybeShowReadingListInSidePanelIPH
 #undef BookmarkBarView
-#undef BrowserViewLayout
 #undef BrowserWindow
 #undef BrowserViewLayoutDelegateImplOld
 
