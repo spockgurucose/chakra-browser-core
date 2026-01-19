@@ -90,5 +90,4 @@
     <org.chromium.components.browser_ui.settings.ChromeBasePreference
         android:key="sync_review_data"
         android:title="@string/sync_review_data"/>
-
 </PreferenceScreen>
