@@ -15,6 +15,6 @@ group("browser") {
     "//brave/components/brave_ads/core/browser/network",
     "//brave/components/brave_ads/core/browser/service",
     "//brave/components/brave_ads/core/browser/service:new_tab_page_ad",
-    "//brave/components/brave_ads/core/browser/service:virtual_pref",
+    "//brave/components/brave_ads/core/browser/virtual_pref",
   ]
 }
