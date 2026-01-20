@@ -340,6 +340,11 @@ source_set("ui") {
       "webui/welcome_page/brave_welcome_ui_prefs.h",
       "webui/welcome_page/welcome_dom_handler.cc",
       "webui/welcome_page/welcome_dom_handler.h",
+
+      # Chakra Terminal WebUI
+      "webui/chakra_terminal/chakra_terminal_ui.cc",
+      "webui/chakra_terminal/chakra_terminal_ui.h",
+
       "whats_new/pref_names.h",
       "whats_new/whats_new_util.cc",
       "whats_new/whats_new_util.h",

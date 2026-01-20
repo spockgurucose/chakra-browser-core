@@ -85,12 +85,14 @@ void BraveRequestHandler::SetupCallbacks() {
       base::BindRepeating(brave::OnBeforeStartTransaction_SiteHacksWork);
   before_start_transaction_callbacks_.push_back(start_transaction_callback);
 
-  if (base::FeatureList::IsEnabled(
-          brave_user_agent::features::kUseBraveUserAgent)) {
-    start_transaction_callback =
-        base::BindRepeating(brave::OnBeforeStartTransaction_UserAgentWork);
-    before_start_transaction_callbacks_.push_back(start_transaction_callback);
-  }
+  // CHAKRA: Disabled Brave user agent branding to avoid bot detection
+  // The Brave brand in Sec-CH-UA headers causes Google to show captcha challenges
+  // if (base::FeatureList::IsEnabled(
+  //         brave_user_agent::features::kUseBraveUserAgent)) {
+  //   start_transaction_callback =
+  //       base::BindRepeating(brave::OnBeforeStartTransaction_UserAgentWork);
+  //   before_start_transaction_callbacks_.push_back(start_transaction_callback);
+  // }
 
   if (base::FeatureList::IsEnabled(
           blink::features::kBraveGlobalPrivacyControl)) {
