@@ -4,5 +4,7 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 declare_args() {
-  is_brave_origin_branded = false
+  # Chakra Browser: Set to true to disable Brave-specific features
+  # (Rewards, Wallet, VPN, AI Chat, News, Tor, etc.)
+  is_brave_origin_branded = true
 }

@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Chakra Technologies. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+source_set("chakra_terminal") {
+  sources = [
+    "chakra_terminal_ui.cc",
+    "chakra_terminal_ui.h",
+  ]
+
+  deps = [
+    "//base",
+    "//brave/components/constants",
+    "//chrome/browser/profiles:profile",
+    "//content/public/browser",
+    "//content/public/common",
+    "//services/network/public/mojom",
+  ]
+}

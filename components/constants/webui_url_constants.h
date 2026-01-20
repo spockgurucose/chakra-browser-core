@@ -92,6 +92,10 @@ inline constexpr char kBraveGettingStartedHost[] = "getting-started";
 inline constexpr char kRewriterUIURL[] = "chrome://rewriter/";
 inline constexpr char kRewriterUIHost[] = "rewriter";
 
+// Chakra Terminal - embedded Claude Code terminal
+inline constexpr char kChakraTerminalHost[] = "terminal";
+inline constexpr char kChakraTerminalURL[] = "chrome://terminal/";
+
 inline constexpr char16_t kTransactionSimulationLearnMoreURL[] =
     u"https://github.com/brave/brave-browser/wiki/Transaction-Simulation";
 

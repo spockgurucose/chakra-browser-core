@@ -9,6 +9,7 @@
 // below
 #include "chrome/browser/web_applications/web_app_provider.h"
 #include "chrome/common/webui_url_constants.h"
+#include "brave/components/constants/webui_url_constants.h"
 
 // NOLINTNEXTLINE
 #define CHROME_BROWSER_WEB_APPLICATIONS_SYSTEM_WEB_APPS_SYSTEM_WEB_APP_MANAGER_H_
@@ -23,9 +24,14 @@
 #define BRAVE_CHROME_WEBUI_CONTROLLER_FACTORY \
   return BraveWebUIControllerFactory::GetInstance();
 
+// Chakra Terminal needs to make network requests for CDN resources (xterm.js)
+#define BRAVE_IS_WEBUI_ALLOWED_TO_MAKE_NETWORK_REQUESTS \
+  if (origin.host() == kChakraTerminalHost) return true;
+
 #include <chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc>
 
 #undef kChromeUINewTabPageHost
 #undef BRAVE_CHROME_WEBUI_CONTROLLER_FACTORY
+#undef BRAVE_IS_WEBUI_ALLOWED_TO_MAKE_NETWORK_REQUESTS
 #undef CHROME_BROWSER_WEB_APPLICATIONS_WEB_APP_PROVIDER_H_
 #undef CHROME_BROWSER_WEB_APPLICATIONS_SYSTEM_WEB_APPS_SYSTEM_WEB_APP_MANAGER_H_

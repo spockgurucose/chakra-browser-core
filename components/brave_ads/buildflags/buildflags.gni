@@ -4,7 +4,6 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 declare_args() {
-  # Set `enable_brave_ads=!is_brave_origin_branded` once all PRs migrating
-  # Brave Ads code under ENABLE_BRAVE_ADS build flag have landed.
+  # Keep enabled for build but disabled at runtime via is_brave_origin_branded
   enable_brave_ads = true
 }
