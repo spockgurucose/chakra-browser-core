@@ -67,7 +67,6 @@ class MockConversationAPIV2Client : public ConversationAPIV2Client {
   MOCK_METHOD(void,
               PerformRequest,
               (std::vector<OAIMessage>,
-               const std::string& selected_language,
                std::optional<base::Value::List> oai_tool_definitions,
                const std::optional<std::string>& preferred_tool_name,
                mojom::ConversationCapability conversation_capability,
@@ -77,9 +76,10 @@ class MockConversationAPIV2Client : public ConversationAPIV2Client {
               (override));
 
   std::string GetMessagesJson(std::vector<OAIMessage> messages) {
-    auto body = CreateJSONRequestBody(
-        std::move(messages), "", std::nullopt, std::nullopt,
-        mojom::ConversationCapability::CHAT, std::nullopt, true);
+    auto body = CreateJSONRequestBody(std::move(messages), std::nullopt,
+                                      std::nullopt,
+                                      mojom::ConversationCapability::CHAT,
+                                      std::nullopt, true);
     auto dict = base::test::ParseJsonDict(body);
     base::Value::List* messages_list = dict.FindList("messages");
     EXPECT_TRUE(messages_list);
@@ -177,7 +177,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
   base::RunLoop run_loop;
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -259,7 +258,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
   base::RunLoop run_loop;
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -331,7 +329,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
   base::RunLoop run_loop;
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -436,7 +433,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
   base::RunLoop run_loop;
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -562,7 +558,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
   base::RunLoop run_loop;
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -629,7 +624,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
   base::RunLoop run_loop;
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -720,7 +714,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
 
     EXPECT_CALL(*mock_api_client, PerformRequest)
         .WillOnce([&](std::vector<OAIMessage> messages,
-                      const std::string& selected_language,
                       std::optional<base::Value::List> oai_tool_definitions,
                       const std::optional<std::string>& preferred_tool_name,
                       mojom::ConversationCapability conversation_capability,
@@ -805,7 +798,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
 
     EXPECT_CALL(*mock_api_client, PerformRequest)
         .WillOnce([&](std::vector<OAIMessage> messages,
-                      const std::string& selected_language,
                       std::optional<base::Value::List> oai_tool_definitions,
                       const std::optional<std::string>& preferred_tool_name,
                       mojom::ConversationCapability conversation_capability,
@@ -892,7 +884,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
 
     EXPECT_CALL(*mock_api_client, PerformRequest)
         .WillOnce([&](std::vector<OAIMessage> messages,
-                      const std::string& selected_language,
                       std::optional<base::Value::List> oai_tool_definitions,
                       const std::optional<std::string>& preferred_tool_name,
                       mojom::ConversationCapability conversation_capability,
@@ -960,7 +951,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
 
     EXPECT_CALL(*mock_api_client, PerformRequest)
         .WillOnce([&](std::vector<OAIMessage> messages,
-                      const std::string& selected_language,
                       std::optional<base::Value::List> oai_tool_definitions,
                       const std::optional<std::string>& preferred_tool_name,
                       mojom::ConversationCapability conversation_capability,
@@ -1029,7 +1019,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
 
     EXPECT_CALL(*mock_api_client, PerformRequest)
         .WillOnce([&](std::vector<OAIMessage> messages,
-                      const std::string& selected_language,
                       std::optional<base::Value::List> oai_tool_definitions,
                       const std::optional<std::string>& preferred_tool_name,
                       mojom::ConversationCapability conversation_capability,
@@ -1097,7 +1086,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
 
     EXPECT_CALL(*mock_api_client, PerformRequest)
         .WillOnce([&](std::vector<OAIMessage> messages,
-                      const std::string& selected_language,
                       std::optional<base::Value::List> oai_tool_definitions,
                       const std::optional<std::string>& preferred_tool_name,
                       mojom::ConversationCapability conversation_capability,
@@ -1176,7 +1164,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
 
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -1234,7 +1221,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
                      testing::Eq(std::optional<std::string>(
                          model_service_->GetLeoModelNameByKey(kModelKey)))))
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -1403,7 +1389,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
 
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -1458,7 +1443,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
 
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -1509,7 +1493,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
 
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -1569,7 +1552,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
 
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -1684,7 +1666,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
         base::RunLoop run_loop;
         EXPECT_CALL(*mock_api_client, PerformRequest)
             .WillOnce([&](std::vector<OAIMessage> messages,
-                          const std::string& selected_language,
                           std::optional<base::Value::List> oai_tool_definitions,
                           const std::optional<std::string>& preferred_tool_name,
                           mojom::ConversationCapability conversation_capability,
@@ -1838,7 +1819,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
   base::RunLoop run_loop;
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -1942,7 +1922,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
   auto* mock_api_client = GetMockConversationAPIV2Client();
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -2064,7 +2043,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
   auto* mock_api_client = GetMockConversationAPIV2Client();
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -2177,7 +2155,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
   auto* mock_api_client = GetMockConversationAPIV2Client();
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -2266,7 +2243,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
   base::test::TestFuture<EngineConsumer::GenerationResult> future;
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -2351,7 +2327,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
   // skill definition and main user query as content blocks
   EXPECT_CALL(*mock_client, PerformRequest)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -2399,8 +2374,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GenerateQuestionSuggestions) {
   PageContent video_content("Sample video content.", true);
   PageContents page_contents{page_content, video_content};
 
-  std::string selected_language = "en-US";
-
   std::string expected_messages = R"([
     {
       "role": "user",
@@ -2418,7 +2391,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GenerateQuestionSuggestions) {
   {
     EXPECT_CALL(*mock_api_client, PerformRequest)
         .WillOnce([&](std::vector<OAIMessage> messages,
-                      const std::string& language,
                       std::optional<base::Value::List> oai_tool_definitions,
                       const std::optional<std::string>& preferred_tool_name,
                       mojom::ConversationCapability conversation_capability,
@@ -2453,7 +2425,7 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GenerateQuestionSuggestions) {
         });
 
     engine_->GenerateQuestionSuggestions(
-        page_contents, selected_language,
+        page_contents,
         base::BindLambdaForTesting([&](base::expected<std::vector<std::string>,
                                                       mojom::APIError> result) {
           ASSERT_TRUE(result.has_value());
@@ -2469,7 +2441,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GenerateQuestionSuggestions) {
   {
     EXPECT_CALL(*mock_api_client, PerformRequest)
         .WillOnce([&](std::vector<OAIMessage> messages,
-                      const std::string& language,
                       std::optional<base::Value::List> oai_tool_definitions,
                       const std::optional<std::string>& preferred_tool_name,
                       mojom::ConversationCapability conversation_capability,
@@ -2481,7 +2452,7 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GenerateQuestionSuggestions) {
         });
 
     engine_->GenerateQuestionSuggestions(
-        page_contents, selected_language,
+        page_contents,
         base::BindLambdaForTesting([&](base::expected<std::vector<std::string>,
                                                       mojom::APIError> result) {
           ASSERT_FALSE(result.has_value());
@@ -2495,7 +2466,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GenerateQuestionSuggestions) {
   {
     EXPECT_CALL(*mock_api_client, PerformRequest)
         .WillOnce([&](std::vector<OAIMessage> messages,
-                      const std::string& language,
                       std::optional<base::Value::List> oai_tool_definitions,
                       const std::optional<std::string>& preferred_tool_name,
                       mojom::ConversationCapability conversation_capability,
@@ -2510,7 +2480,7 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GenerateQuestionSuggestions) {
         });
 
     engine_->GenerateQuestionSuggestions(
-        page_contents, selected_language,
+        page_contents,
         base::BindLambdaForTesting([&](base::expected<std::vector<std::string>,
                                                       mojom::APIError> result) {
           ASSERT_FALSE(result.has_value());
@@ -2524,7 +2494,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GenerateQuestionSuggestions) {
   {
     EXPECT_CALL(*mock_api_client, PerformRequest)
         .WillOnce([&](std::vector<OAIMessage> messages,
-                      const std::string& language,
                       std::optional<base::Value::List> oai_tool_definitions,
                       const std::optional<std::string>& preferred_tool_name,
                       mojom::ConversationCapability conversation_capability,
@@ -2536,7 +2505,7 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GenerateQuestionSuggestions) {
         });
 
     engine_->GenerateQuestionSuggestions(
-        page_contents, selected_language,
+        page_contents,
         base::BindLambdaForTesting([&](base::expected<std::vector<std::string>,
                                                       mojom::APIError> result) {
           ASSERT_FALSE(result.has_value());
@@ -2546,34 +2515,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GenerateQuestionSuggestions) {
     testing::Mock::VerifyAndClearExpectations(mock_api_client);
   }
 
-  // Test non-completion event
-  {
-    EXPECT_CALL(*mock_api_client, PerformRequest)
-        .WillOnce([&](std::vector<OAIMessage> messages,
-                      const std::string& language,
-                      std::optional<base::Value::List> oai_tool_definitions,
-                      const std::optional<std::string>& preferred_tool_name,
-                      mojom::ConversationCapability conversation_capability,
-                      EngineConsumer::GenerationDataCallback data_callback,
-                      EngineConsumer::GenerationCompletedCallback callback,
-                      const std::optional<std::string>& model_name) {
-          auto selected_language_event =
-              mojom::ConversationEntryEvent::NewSelectedLanguageEvent(
-                  mojom::SelectedLanguageEvent::New("en-us"));
-          std::move(callback).Run(base::ok(EngineConsumer::GenerationResultData(
-              std::move(selected_language_event), std::nullopt)));
-        });
-
-    engine_->GenerateQuestionSuggestions(
-        page_contents, selected_language,
-        base::BindLambdaForTesting([&](base::expected<std::vector<std::string>,
-                                                      mojom::APIError> result) {
-          ASSERT_FALSE(result.has_value());
-          EXPECT_EQ(result.error(), mojom::APIError::InternalError);
-        }));
-
-    testing::Mock::VerifyAndClearExpectations(mock_api_client);
-  }
 }
 
 TEST_F(EngineConsumerConversationAPIV2UnitTest,
@@ -2640,7 +2581,6 @@ TEST_P(EngineConsumerConversationAPIV2UnitTest_GenerateRewrite,
   EXPECT_CALL(*client, PerformRequest(_, _, _, _, _, _, _, _))
       .WillOnce(
           [&](std::vector<OAIMessage> messages,
-              const std::string& selected_language,
               std::optional<base::Value::List> oai_tool_definitions,
               const std::optional<std::string>& preferred_tool_name,
               mojom::ConversationCapability conversation_capability,
@@ -2955,7 +2895,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GetSuggestedTopics) {
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .Times(3)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -2974,7 +2913,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GetSuggestedTopics) {
             std::move(completion_event), std::nullopt)));
       })
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -2994,7 +2932,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GetSuggestedTopics) {
             std::move(completion_event), std::nullopt)));
       })
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -3030,7 +2967,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GetSuggestedTopics) {
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .Times(2)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -3049,7 +2985,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GetSuggestedTopics) {
             std::move(completion_event), std::nullopt)));
       })
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -3074,7 +3009,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GetSuggestedTopics) {
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .Times(3)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -3093,7 +3027,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GetSuggestedTopics) {
             std::move(completion_event), std::nullopt)));
       })
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -3112,7 +3045,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GetSuggestedTopics) {
             std::move(completion_event), std::nullopt)));
       })
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -3149,7 +3081,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GetSuggestedTopics) {
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .Times(3)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -3168,7 +3099,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GetSuggestedTopics) {
             std::move(completion_event), std::nullopt)));
       })
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -3185,7 +3115,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GetSuggestedTopics) {
             std::move(completion_event), std::nullopt)));
       })
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -3218,7 +3147,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GetSuggestedTopics) {
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .Times(3)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -3237,7 +3165,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GetSuggestedTopics) {
             std::move(completion_event), std::nullopt)));
       })
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -3256,7 +3183,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GetSuggestedTopics) {
             std::move(completion_event), std::nullopt)));
       })
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -3286,7 +3212,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GetSuggestedTopics) {
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .Times(2)
       .WillRepeatedly([&](std::vector<OAIMessage> messages,
-                          const std::string& selected_language,
                           std::optional<base::Value::List> oai_tool_definitions,
                           const std::optional<std::string>& preferred_tool_name,
                           mojom::ConversationCapability conversation_capability,
@@ -3336,7 +3261,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
   auto* mock_api_client = GetMockConversationAPIV2Client();
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -3405,7 +3329,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GetFocusTabs) {
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .Times(2)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -3423,7 +3346,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GetFocusTabs) {
             std::move(completion_event), std::nullopt)));
       })
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -3490,7 +3412,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GetFocusTabs) {
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .Times(2)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -3508,7 +3429,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GetFocusTabs) {
             std::move(completion_event), std::nullopt)));
       })
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -3540,7 +3460,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GetFocusTabs) {
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .Times(2)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -3555,7 +3474,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GetFocusTabs) {
             std::move(completion_event), std::nullopt)));
       })
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -3579,7 +3497,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GetFocusTabs) {
   EXPECT_CALL(*mock_api_client, PerformRequest)
       .Times(2)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -3594,7 +3511,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest, GetFocusTabs) {
             std::move(completion_event), std::nullopt)));
       })
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -3656,7 +3572,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
 
   EXPECT_CALL(*mock_client, PerformRequest)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,
@@ -3699,7 +3614,6 @@ TEST_F(EngineConsumerConversationAPIV2UnitTest,
 
   EXPECT_CALL(*mock_client, PerformRequest)
       .WillOnce([&](std::vector<OAIMessage> messages,
-                    const std::string& selected_language,
                     std::optional<base::Value::List> oai_tool_definitions,
                     const std::optional<std::string>& preferred_tool_name,
                     mojom::ConversationCapability conversation_capability,

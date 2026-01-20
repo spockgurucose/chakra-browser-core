@@ -115,7 +115,6 @@ void EngineConsumerOAIRemote::UpdateModelOptions(
 void EngineConsumerOAIRemote::GenerateRewriteSuggestion(
     const std::string& text,
     mojom::ActionType action_type,
-    const std::string& selected_language,
     GenerationDataCallback received_callback,
     GenerationCompletedCallback completed_callback) {
   auto messages = BuildOAIRewriteSuggestionMessages(text, action_type);
@@ -135,7 +134,6 @@ void EngineConsumerOAIRemote::GenerateRewriteSuggestion(
 
 void EngineConsumerOAIRemote::GenerateQuestionSuggestions(
     PageContents page_contents,
-    const std::string& selected_language,
     SuggestedQuestionsCallback callback) {
   base::Value::List messages;
 
@@ -212,7 +210,6 @@ void EngineConsumerOAIRemote::OnGenerateQuestionSuggestionsResponse(
 void EngineConsumerOAIRemote::GenerateConversationTitle(
     const PageContentsMap& page_contents,
     const ConversationHistory& conversation_history,
-    const std::string& selected_language,
     GenerationCompletedCallback completed_callback) {
   // Validate we have the expected conversation structure
   if (conversation_history.size() != 2 ||
@@ -281,7 +278,6 @@ void EngineConsumerOAIRemote::GenerateConversationTitle(
 void EngineConsumerOAIRemote::GenerateAssistantResponse(
     PageContentsMap&& page_contents,
     const ConversationHistory& conversation_history,
-    const std::string& selected_language,
     bool is_temporary_chat,
     const std::vector<base::WeakPtr<Tool>>& tools,
     std::optional<std::string_view> preferred_tool_name,

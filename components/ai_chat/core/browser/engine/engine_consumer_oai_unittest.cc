@@ -450,12 +450,11 @@ TEST_F(EngineConsumerOAIUnitTest, GenerateQuestionSuggestions_Errors) {
                EngineConsumer::GenerationDataCallback,
                EngineConsumer::GenerationCompletedCallback completed_callback,
                const std::optional<std::vector<std::string>>&) {
-              // Return a result with a non-completion event (using DeltaEvent
-              // instead)
+              // Return a result with a non-completion event
               std::move(completed_callback)
                   .Run(base::ok(EngineConsumer::GenerationResultData(
-                      mojom::ConversationEntryEvent::NewSelectedLanguageEvent(
-                          mojom::SelectedLanguageEvent::New("en-us")),
+                      mojom::ConversationEntryEvent::NewSearchStatusEvent(
+                          mojom::SearchStatusEvent::New(true)),
                       std::nullopt /* model_key */)));
             });
 

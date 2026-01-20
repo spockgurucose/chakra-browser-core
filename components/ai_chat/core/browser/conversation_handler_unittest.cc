@@ -181,7 +181,6 @@ class MockAIChatFeedbackAPI : public AIChatFeedbackAPI {
                bool is_premium,
                const base::span<const mojom::ConversationTurnPtr>& history,
                const std::string& model_name,
-               const std::string& selected_language,
                api_request_helper::APIRequestHelper::ResultCallback callback),
               (override));
 };
@@ -1947,7 +1946,7 @@ TEST_F(ConversationHandlerUnitTest, UploadFile) {
       .WillRepeatedly(
           [](PageContentsMap page_contents,
              const std::vector<mojom::ConversationTurnPtr>& history,
-             const std::string& selected_language, bool is_temporary_chat,
+             bool is_temporary_chat,
              const std::vector<base::WeakPtr<Tool>>& tools,
              std::optional<std::string_view> preferred_tool_name,
              mojom::ConversationCapability conversation_capability,
@@ -2323,91 +2322,6 @@ TEST_F(ConversationHandlerUnitTest_NoAssociatedContent,
   EXPECT_EQ(0u, conversation_handler_->GetSuggestedQuestionsForTest().size());
 }
 
-TEST_F(ConversationHandlerUnitTest_NoAssociatedContent, SelectedLanguage) {
-  MockEngineConsumer* engine = static_cast<MockEngineConsumer*>(
-      conversation_handler_->GetEngineForTesting());
-  NiceMock<MockConversationHandlerClient> client(conversation_handler_.get());
-
-  std::string expected_input1 = "Now stand aside, worthy adversary.";
-  std::string expected_input2 = "A scratch? Your arm's off!";
-  std::string expected_selected_language = "fr";
-
-  EXPECT_CALL(*engine,
-              GenerateAssistantResponse(_, LastTurnHasText(expected_input1),
-                                        StrEq(""), _, _, _, _, _, _))
-      .Times(1)
-      .WillOnce(::testing::DoAll(
-          base::test::RunOnceCallback<7>(EngineConsumer::GenerationResultData(
-              mojom::ConversationEntryEvent::NewCompletionEvent(
-                  mojom::CompletionEvent::New("Tis but a scratch.")),
-              std::nullopt /* model_key */)),
-          base::test::RunOnceCallback<7>(EngineConsumer::GenerationResultData(
-              mojom::ConversationEntryEvent::NewSelectedLanguageEvent(
-                  mojom::SelectedLanguageEvent::New(
-                      expected_selected_language)),
-              std::nullopt /* model_key */)),
-          base::test::RunOnceCallback<8>(
-              base::ok(EngineConsumer::GenerationResultData(
-                  mojom::ConversationEntryEvent::NewCompletionEvent(
-                      mojom::CompletionEvent::New("")),
-                  std::nullopt /* model_key */)))));
-
-  EXPECT_CALL(client, OnAPIRequestInProgress(true)).Times(testing::AtLeast(1));
-
-  base::RunLoop loop;
-  EXPECT_CALL(client, OnAPIRequestInProgress(false))
-      .WillOnce(testing::InvokeWithoutArgs(&loop, &base::RunLoop::Quit));
-
-  conversation_handler_->SubmitHumanConversationEntry(expected_input1,
-                                                      std::nullopt);
-
-  loop.Run();
-
-  EXPECT_CALL(*engine, GenerateAssistantResponse(
-                           _, LastTurnHasText(expected_input2),
-                           StrEq(expected_selected_language), _, _, _, _, _, _))
-      .WillOnce(::testing::DoAll(
-          base::test::RunOnceCallback<7>(EngineConsumer::GenerationResultData(
-              mojom::ConversationEntryEvent::NewCompletionEvent(
-                  mojom::CompletionEvent::New("No, it isn't.")),
-              std::nullopt /* model_key */)),
-          base::test::RunOnceCallback<8>(
-              base::ok(EngineConsumer::GenerationResultData(
-                  mojom::ConversationEntryEvent::NewCompletionEvent(
-                      mojom::CompletionEvent::New("")),
-                  std::nullopt /* model_key */)))));
-
-  base::RunLoop loop2;
-  EXPECT_CALL(client, OnAPIRequestInProgress(false))
-      .WillOnce(testing::InvokeWithoutArgs(&loop2, &base::RunLoop::Quit));
-
-  conversation_handler_->SubmitHumanConversationEntry(expected_input2,
-                                                      std::nullopt);
-  loop2.Run();
-
-  // Selected Language events should not be added to the conversation events
-  // history
-  const auto& conversation_history =
-      conversation_handler_->GetConversationHistory();
-  ASSERT_FALSE(conversation_history.empty());
-  bool has_selected_language_event =
-      std::ranges::any_of(conversation_history, [](const auto& entry) {
-        return entry->events.has_value() &&
-               std::ranges::any_of(*entry->events, [](const auto& event) {
-                 return event->is_selected_language_event();
-               });
-      });
-  EXPECT_FALSE(has_selected_language_event)
-      << "There is an 'is_selected_language_event' present.";
-
-  // And internally the conversation handler should know the selected language
-  // was set
-  EXPECT_EQ(conversation_handler_->selected_language_,
-            expected_selected_language);
-
-  testing::Mock::VerifyAndClearExpectations(engine);
-}
-
 TEST_F(ConversationHandlerUnitTest_NoAssociatedContent, ContentReceipt) {
   MockEngineConsumer* engine = static_cast<MockEngineConsumer*>(
       conversation_handler_->GetEngineForTesting());
@@ -2535,7 +2449,6 @@ TEST_F(ConversationHandlerUnitTest, RateMessage) {
                 const base::span<const mojom::ConversationTurnPtr>&
                     history_span,
                 const std::string& model_name,
-                const std::string& selected_language,
                 api_request_helper::APIRequestHelper::ResultCallback callback) {
               // Verify the history being sent contains the human and assistant
               // turns
@@ -2598,7 +2511,6 @@ TEST_F(ConversationHandlerUnitTest, RateMessage) {
                 const base::span<const mojom::ConversationTurnPtr>&
                     history_span,
                 const std::string& model_name,
-                const std::string& selected_language,
                 api_request_helper::APIRequestHelper::ResultCallback callback) {
               // Verify the history being sent contains the human and assistant
               // turns
@@ -2636,7 +2548,6 @@ TEST_F(ConversationHandlerUnitTest, RateMessage) {
                 const base::span<const mojom::ConversationTurnPtr>&
                     history_span,
                 const std::string& model_name,
-                const std::string& selected_language,
                 api_request_helper::APIRequestHelper::ResultCallback callback) {
               // Return an error
               std::move(callback).Run(api_request_helper::APIRequestResult(
@@ -4044,7 +3955,7 @@ TEST_F(ConversationHandlerUnitTest, VisionModelSwitchOnScreenshots) {
       .WillRepeatedly(
           [](PageContentsMap page_contents,
              const std::vector<mojom::ConversationTurnPtr>& history,
-             const std::string& selected_language, bool is_temporary_chat,
+             bool is_temporary_chat,
              const std::vector<base::WeakPtr<Tool>>& tools,
              std::optional<std::string_view> preferred_tool_name,
              mojom::ConversationCapability conversation_capability,
