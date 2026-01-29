@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<grit latest_public_release="0" current_release="1">
+  <outputs>
+    <output filename="grit/chakra_panel_resources.h" type="rc_header">
+      <emit emit_type="prepend"/>
+    </output>
+    <output filename="grit/chakra_panel_resources_map.cc" type="resource_file_map_source"/>
+    <output filename="grit/chakra_panel_resources_map.h" type="resource_map_header"/>
+    <output filename="chakra_panel_resources.pak" type="data_package"/>
+  </outputs>
+  <release seq="1">
+    <includes>
+      <include name="IDR_CHAKRA_PANEL_HTML" file="chakra_panel.html" type="BINDATA"/>
+      <include name="IDR_CHAKRA_PANEL_CSS" file="chakra_panel.css" type="BINDATA"/>
+      <include name="IDR_CHAKRA_PANEL_CHAT_JS" file="chat.js" type="BINDATA"/>
+      <include name="IDR_CHAKRA_PANEL_TERMINAL_JS" file="terminal.js" type="BINDATA"/>
+      <include name="IDR_CHAKRA_PANEL_MAIN_JS" file="main.js" type="BINDATA"/>
+      <!-- xterm.js dependencies -->
+      <include name="IDR_CHAKRA_PANEL_XTERM_JS" file="xterm.js" type="BINDATA"/>
+      <include name="IDR_CHAKRA_PANEL_XTERM_CSS" file="xterm.css" type="BINDATA"/>
+      <include name="IDR_CHAKRA_PANEL_XTERM_FIT_JS" file="xterm-addon-fit.js" type="BINDATA"/>
+      <include name="IDR_CHAKRA_PANEL_XTERM_WEBLINKS_JS" file="xterm-addon-web-links.js" type="BINDATA"/>
+      <!-- Markdown and code highlighting -->
+      <include name="IDR_CHAKRA_PANEL_MARKED_JS" file="marked.min.js" type="BINDATA"/>
+      <include name="IDR_CHAKRA_PANEL_HIGHLIGHT_JS" file="highlight.min.js" type="BINDATA"/>
+      <include name="IDR_CHAKRA_PANEL_HIGHLIGHT_CSS" file="hljs-github-dark.css" type="BINDATA"/>
+    </includes>
+  </release>
+</grit>

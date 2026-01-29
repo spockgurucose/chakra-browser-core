@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chakra</title>
+
+  <!-- Fonts - using system fonts for WebUI -->
+  <style>
+    @import url('chrome://resources/css/text_defaults_md.css');
+  </style>
+
+  <!-- xterm.js bundled locally -->
+  <link rel="stylesheet" href="xterm.css">
+  <script src="xterm.js"></script>
+  <script src="xterm-addon-fit.js"></script>
+  <script src="xterm-addon-web-links.js"></script>
+
+  <!-- Markdown rendering bundled locally -->
+  <script src="marked.min.js"></script>
+  <link rel="stylesheet" href="hljs-github-dark.css">
+  <script src="highlight.min.js"></script>
+
+  <link rel="stylesheet" href="chakra_panel.css">
+</head>
+<body>
+  <div class="chakra-sidebar">
+    <!-- Header -->
+    <header class="chakra-header">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+          <circle cx="12" cy="12" r="4" fill="currentColor"/>
+          <path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1>Chakra</h1>
+      <div class="header-actions">
+        <button class="icon-btn" id="new-chat-btn" title="New Chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="settings-btn" title="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+        <div class="status-indicator" id="status-indicator" title="Disconnected">
+          <span class="status-dot"></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Tab Bar -->
+    <nav class="tab-bar">
+      <button class="tab active" data-panel="chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        Chat
+      </button>
+      <button class="tab" data-panel="terminal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="4 17 10 11 4 5"/>
+          <line x1="12" y1="19" x2="20" y2="19"/>
+        </svg>
+        Terminal
+      </button>
+    </nav>
+
+    <!-- Main Panel Container -->
+    <main class="panel-container">
+      <!-- Chat Panel -->
+      <section id="chat-panel" class="panel active">
+        <!-- Page Context Bar -->
+        <div class="page-context-bar" id="page-context">
+          <div class="context-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="2" y1="12" x2="22" y2="12"/>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+          </div>
+          <div class="context-info">
+            <span class="context-title" id="page-title">No page selected</span>
+            <span class="context-url" id="page-url">-</span>
+          </div>
+          <button class="icon-btn" id="refresh-context" title="Refresh page context">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Messages Container -->
+        <div class="messages-container" id="messages">
+          <!-- Welcome message -->
+          <div class="welcome-message">
+            <div class="welcome-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <circle cx="12" cy="12" r="4"/>
+              </svg>
+            </div>
+            <h2>Welcome to Chakra</h2>
+            <p>Your AI-powered browser assistant. Ask questions about the current page, automate tasks, or switch to Terminal mode for full Claude Code access.</p>
+            <div class="quick-actions">
+              <!-- Populated dynamically based on page context -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Streaming Indicator -->
+        <div class="streaming-indicator hidden" id="streaming-indicator">
+          <div class="typing-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <span class="streaming-text">Thinking...</span>
+        </div>
+
+        <!-- Input Area -->
+        <div class="input-area">
+          <div class="input-wrapper">
+            <textarea
+              id="chat-input"
+              placeholder="Ask about this page or request an action..."
+              rows="1"
+            ></textarea>
+            <button class="send-btn" id="send-btn" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+            </button>
+          </div>
+          <div class="input-footer">
+            <span class="model-indicator" id="model-indicator">Auto-select</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Terminal Panel -->
+      <section id="terminal-panel" class="panel">
+        <div id="xterm-container"></div>
+
+        <!-- Connection Overlay -->
+        <div class="connect-overlay" id="terminal-overlay">
+          <div class="overlay-content">
+            <div class="spinner"></div>
+            <h3>Connecting to Claude Code...</h3>
+            <p>Launching sandboxed terminal</p>
+          </div>
+        </div>
+
+        <!-- Terminal Status Bar -->
+        <div class="terminal-status" id="terminal-status">
+          <span class="terminal-status-text">Disconnected</span>
+          <button class="reconnect-btn" id="reconnect-btn">Reconnect</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay hidden" id="settings-modal">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>Settings</h2>
+          <button class="close-btn" id="close-settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <!-- API Provider Section -->
+          <div class="settings-section">
+            <h3>API Provider</h3>
+            <div class="provider-options">
+              <label class="radio-option">
+                <input type="radio" name="api-provider" value="anthropic" checked>
+                <span class="radio-label">Anthropic (Direct)</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="api-provider" value="openrouter">
+                <span class="radio-label">OpenRouter</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Authentication Section -->
+          <div class="settings-section">
+            <h3>Authentication</h3>
+            <div class="auth-options">
+              <!-- Anthropic Auth -->
+              <div id="anthropic-auth">
+                <label class="radio-option">
+                  <input type="radio" name="auth-method" value="api-key" checked>
+                  <span class="radio-label">API Key</span>
+                </label>
+                <div class="auth-input-group" id="api-key-group">
+                  <input type="password" id="api-key-input" placeholder="sk-ant-..." class="settings-input">
+                  <button class="btn-secondary" id="save-api-key">Save</button>
+                </div>
+
+                <label class="radio-option">
+                  <input type="radio" name="auth-method" value="oauth">
+                  <span class="radio-label">OAuth</span>
+                </label>
+                <div class="auth-input-group hidden" id="oauth-group">
+                  <button class="btn-primary" id="oauth-btn">Sign in with Anthropic</button>
+                </div>
+              </div>
+
+              <!-- OpenRouter Auth -->
+              <div id="openrouter-auth" class="hidden">
+                <div class="auth-input-group">
+                  <input type="password" id="openrouter-key-input" placeholder="sk-or-..." class="settings-input">
+                  <button class="btn-secondary" id="save-openrouter-key">Save</button>
+                </div>
+                <p class="auth-hint">Get your API key at <a href="https://openrouter.ai/keys" target="_blank">openrouter.ai/keys</a></p>
+              </div>
+            </div>
+            <div class="auth-status" id="auth-status">
+              <span class="status-icon"></span>
+              <span class="status-text">Not authenticated</span>
+            </div>
+          </div>
+
+          <!-- Model Selection -->
+          <div class="settings-section">
+            <h3>Model Selection</h3>
+            <select id="model-select" class="settings-select">
+              <option value="auto">Auto-select (Recommended)</option>
+              <option value="claude-3-5-haiku-latest">Claude Haiku 4.5 (Fast)</option>
+              <option value="claude-sonnet-4-20250514">Claude Sonnet 4 (Balanced)</option>
+              <option value="claude-opus-4-20250514">Claude Opus 4.5 (Powerful)</option>
+            </select>
+          </div>
+
+          <!-- History -->
+          <div class="settings-section">
+            <h3>Conversation History</h3>
+            <button class="btn-danger" id="clear-history">Clear All History</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="chat.js"></script>
+  <script src="terminal.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

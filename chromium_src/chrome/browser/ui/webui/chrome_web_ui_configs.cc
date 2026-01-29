@@ -32,6 +32,7 @@
 #include "brave/browser/ui/webui/brave_settings_ui.h"
 #include "brave/browser/ui/webui/brave_shields/shields_panel_ui.h"
 #include "brave/browser/ui/webui/brave_welcome_page/brave_welcome_page_ui.h"
+#include "brave/browser/ui/webui/chakra_panel/chakra_panel_ui.h"
 #include "brave/browser/ui/webui/chakra_terminal/chakra_terminal_ui.h"
 #include "brave/browser/ui/webui/email_aliases/email_aliases_panel_ui.h"
 #include "brave/browser/ui/webui/private_new_tab_page/brave_private_new_tab_ui.h"
@@ -103,6 +104,9 @@ void RegisterChromeWebUIConfigs() {
 
   // Chakra Terminal - embedded Claude Code terminal
   map.AddWebUIConfig(std::make_unique<chakra::ChakraTerminalUIConfig>());
+
+  // Chakra Panel - unified Chat + Terminal interface
+  map.AddWebUIConfig(std::make_unique<ChakraPanelUIConfig>());
 #if BUILDFLAG(ENABLE_SPEEDREADER)
   map.AddWebUIConfig(std::make_unique<SpeedreaderToolbarUIConfig>());
 #endif

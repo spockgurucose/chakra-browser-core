@@ -86,6 +86,8 @@ brave_chrome_browser_sources = [
   "//brave/browser/brave_browser_process.cc",
   "//brave/browser/brave_browser_process_impl.cc",
   "//brave/browser/brave_browser_process_impl.h",
+  "//brave/browser/chakra/chakra_server_manager.cc",
+  "//brave/browser/chakra/chakra_server_manager.h",
   "//brave/browser/brave_content_browser_client.cc",
   "//brave/browser/brave_content_browser_client.h",
   "//brave/browser/brave_local_state_prefs.cc",

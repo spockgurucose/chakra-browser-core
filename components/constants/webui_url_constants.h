@@ -35,9 +35,9 @@ inline constexpr char kBraveUIAdblockURL[] = "chrome://adblock/";
 inline constexpr char kBraveUIWebcompatReporterURL[] = "chrome://webcompat/";
 inline constexpr char kBraveUIWalletURL[] = "chrome://wallet/";
 inline constexpr char kBraveUIWalletOnboardingURL[] =
-    "brave://wallet/crypto/onboarding";
+    "chakra://wallet/crypto/onboarding";
 inline constexpr char kBraveUIWalletAccountCreationURL[] =
-    "brave://wallet/crypto/accounts/add-account/create/";
+    "chakra://wallet/crypto/accounts/add-account/create/";
 inline constexpr char kBraveUIWalletPanelURL[] =
     "chrome://wallet-panel.top-chrome/";
 inline constexpr char kWalletPanelHost[] = "wallet-panel.top-chrome";
@@ -46,8 +46,8 @@ inline constexpr char kVPNPanelURL[] =
 inline constexpr char kVPNPanelHost[] = "vpn-panel.top-chrome";
 inline constexpr char kBraveUIWalletPageURL[] = "chrome://wallet/";
 inline constexpr char kWalletPageHost[] = "wallet";
-inline constexpr char kExtensionSettingsURL[] = "brave://settings/extensions";
-inline constexpr char kWalletSettingsURL[] = "brave://settings/wallet";
+inline constexpr char kExtensionSettingsURL[] = "chakra://settings/extensions";
+inline constexpr char kWalletSettingsURL[] = "chakra://settings/wallet";
 inline constexpr char kBraveSyncPath[] = "braveSync";
 inline constexpr char kBraveSyncSetupPath[] = "braveSync/setup";
 inline constexpr char kTorInternalsHost[] = "tor-internals";
@@ -80,19 +80,24 @@ inline constexpr char kSpeedreaderPanelURL[] =
     "chrome://brave-speedreader.top-chrome";
 inline constexpr char kSpeedreaderPanelHost[] = "brave-speedreader.top-chrome";
 inline constexpr char kShortcutsURL[] = "chrome://settings/system/shortcuts";
-inline constexpr char kAIChatUIURL[] = "chrome://leo-ai/";
-inline constexpr char kAIChatUIHost[] = "leo-ai";
-inline constexpr char kAIChatSettingsURL[] = "brave://settings/leo-ai/";
+inline constexpr char kAIChatUIURL[] = "chrome://chakra-ai/";
+inline constexpr char kAIChatUIHost[] = "chakra-ai";
+inline constexpr char kAIChatSettingsURL[] = "chakra://settings/chakra-ai/";
 inline constexpr char kAIChatUntrustedConversationUIURL[] =
-    "chrome-untrusted://leo-ai-conversation-entries/";
+    "chrome-untrusted://chakra-ai-conversation-entries/";
 inline constexpr char kAIChatUntrustedConversationUIHost[] =
-    "leo-ai-conversation-entries";
+    "chakra-ai-conversation-entries";
 inline constexpr char kBraveGettingStartedURL[] = "chrome://getting-started/";
 inline constexpr char kBraveGettingStartedHost[] = "getting-started";
 inline constexpr char kRewriterUIURL[] = "chrome://rewriter/";
 inline constexpr char kRewriterUIHost[] = "rewriter";
 
-// Chakra Terminal - embedded Claude Code terminal
+// Chakra Panel - unified interface with Chat + Terminal
+inline constexpr char kChakraPanelHost[] = "chakra";
+inline constexpr char kChakraPanelURL[] = "chrome://chakra/";
+
+// Chakra Terminal (legacy) - embedded Claude Code terminal
+// TODO: Remove after migration to unified chrome://chakra/
 inline constexpr char kChakraTerminalHost[] = "terminal";
 inline constexpr char kChakraTerminalURL[] = "chrome://terminal/";
 
