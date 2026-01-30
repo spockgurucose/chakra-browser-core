@@ -56,7 +56,8 @@ class SidebarItemsArrowView : public views::ImageButton {
     DCHECK(GetInstallFocusRingOnFocus());
     views::FocusRing::Get(this)->SetColorId(gfx::kBraveBlurple300);
     SetAccessibleName(accessible_name);
-    SetPaintToLayer();
+    // CHAKRA FIX: Disabled SetPaintToLayer() to fix sidebar click events on macOS.
+    // SetPaintToLayer();
   }
 
   ~SidebarItemsArrowView() override = default;
@@ -104,7 +105,15 @@ SidebarItemsScrollView::SidebarItemsScrollView(BraveBrowser* browser)
       scroll_animator_for_item_(std::make_unique<views::BoundsAnimator>(this)),
       scroll_animator_for_smooth_(
           std::make_unique<views::BoundsAnimator>(this)) {
-  model_observed_.Observe(browser->GetFeatures().sidebar_controller()->model());
+  LOG(INFO) << "[CHAKRA DEBUG] SidebarItemsScrollView constructor called";
+  auto* model = browser->GetFeatures().sidebar_controller()->model();
+  LOG(INFO) << "[CHAKRA DEBUG] Model has " << model->GetAllSidebarItems().size() << " items";
+  for (const auto& item : model->GetAllSidebarItems()) {
+    LOG(INFO) << "[CHAKRA DEBUG] Item: type=" << static_cast<int>(item.type)
+              << ", built_in=" << static_cast<int>(item.built_in_item_type)
+              << ", title=" << item.title;
+  }
+  model_observed_.Observe(model);
   bounds_animator_observed_.AddObservation(scroll_animator_for_item_.get());
   bounds_animator_observed_.AddObservation(scroll_animator_for_smooth_.get());
   contents_view_ =
@@ -122,10 +131,13 @@ SidebarItemsScrollView::SidebarItemsScrollView(BraveBrowser* browser)
       base::BindRepeating(&SidebarItemsScrollView::OnButtonPressed,
                           base::Unretained(this), down_arrow_));
 
+  // CHAKRA FIX: Disabled SetPaintToLayer() to fix sidebar click events on macOS.
+  // The composited layer was blocking mouse event delivery to the Views framework.
+  // See docs/debugging/sidebar-click-investigation.md for details.
   // To prevent drawing each item's inkdrop layer.
-  SetPaintToLayer();
-  layer()->SetMasksToBounds(true);
-  layer()->SetFillsBoundsOpaquely(false);
+  // SetPaintToLayer();
+  // layer()->SetMasksToBounds(true);
+  // layer()->SetFillsBoundsOpaquely(false);
 }
 
 SidebarItemsScrollView::~SidebarItemsScrollView() = default;
@@ -134,6 +146,11 @@ void SidebarItemsScrollView::Layout(PassKey) {
   // |contents_view_| always has it's preferred size. and this scroll view only
   // shows some parts of it if scroll view can't get enough rect.
   contents_view_->SizeToPreferredSize();
+
+  LOG(INFO) << "[CHAKRA DEBUG] SidebarItemsScrollView::Layout - "
+            << "this bounds=" << bounds().ToString()
+            << ", contents_view bounds=" << contents_view_->bounds().ToString()
+            << ", contents_view visible=" << contents_view_->GetVisible();
 
   const bool show_arrow = IsScrollable();
   const bool arrow_was_not_shown = !up_arrow_->GetVisible();
@@ -173,7 +190,15 @@ void SidebarItemsScrollView::Layout(PassKey) {
 }
 
 void SidebarItemsScrollView::OnMouseEvent(ui::MouseEvent* event) {
+  LOG(INFO) << "[CHAKRA DEBUG] SidebarItemsScrollView::OnMouseEvent type="
+            << static_cast<int>(event->type())
+            << ", location=" << event->location().ToString()
+            << ", is_wheel=" << event->IsMouseWheelEvent();
+
+  // IMPORTANT: For non-wheel events, let the parent View handle them
+  // so that child views (SidebarItemsContentsView) can receive mouse clicks.
   if (!event->IsMouseWheelEvent()) {
+    View::OnMouseEvent(event);
     return;
   }
 

@@ -30,6 +30,10 @@ class SidebarItemView : public SidebarButtonView {
   void StateChanged(ButtonState old_state) override;
   void OnThemeChanged() override;
 
+  // Debug: Override mouse handlers to trace events
+  bool OnMousePressed(const ui::MouseEvent& event) override;
+  void OnMouseReleased(const ui::MouseEvent& event) override;
+
  private:
   bool active_ = false;
   bool draw_horizontal_border_ = false;

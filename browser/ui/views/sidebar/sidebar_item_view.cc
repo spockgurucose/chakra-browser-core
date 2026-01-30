@@ -6,6 +6,7 @@
 #include "brave/browser/ui/views/sidebar/sidebar_item_view.h"
 
 #include "base/check.h"
+#include "base/logging.h"
 #include "brave/browser/ui/color/brave_color_id.h"
 #include "brave/grit/brave_theme_resources.h"
 #include "chrome/browser/ui/views/event_utils.h"
@@ -65,9 +66,33 @@ void SidebarItemView::OnPaintBorder(gfx::Canvas* canvas) {
 }
 
 bool SidebarItemView::IsTriggerableEvent(const ui::Event& e) {
-  return e.type() == ui::EventType::kGestureTap ||
-         e.type() == ui::EventType::kGestureTapDown ||
-         event_utils::IsPossibleDispositionEvent(e);
+  bool is_gesture_tap = e.type() == ui::EventType::kGestureTap;
+  bool is_gesture_tap_down = e.type() == ui::EventType::kGestureTapDown;
+  bool is_disposition_event = event_utils::IsPossibleDispositionEvent(e);
+  bool result = is_gesture_tap || is_gesture_tap_down || is_disposition_event;
+  LOG(INFO) << "[CHAKRA DEBUG] IsTriggerableEvent called: type=" << static_cast<int>(e.type())
+            << ", is_gesture_tap=" << is_gesture_tap
+            << ", is_gesture_tap_down=" << is_gesture_tap_down
+            << ", is_disposition_event=" << is_disposition_event
+            << ", result=" << result;
+  return result;
+}
+
+bool SidebarItemView::OnMousePressed(const ui::MouseEvent& event) {
+  LOG(INFO) << "[CHAKRA DEBUG] SidebarItemView::OnMousePressed called, button="
+            << event.changed_button_flags()
+            << ", location=" << event.location().ToString()
+            << ", state=" << static_cast<int>(GetState());
+  return SidebarButtonView::OnMousePressed(event);
+}
+
+void SidebarItemView::OnMouseReleased(const ui::MouseEvent& event) {
+  LOG(INFO) << "[CHAKRA DEBUG] SidebarItemView::OnMouseReleased called, button="
+            << event.changed_button_flags()
+            << ", location=" << event.location().ToString()
+            << ", state=" << static_cast<int>(GetState())
+            << ", hit_test=" << HitTestPoint(event.location());
+  SidebarButtonView::OnMouseReleased(event);
 }
 
 void SidebarItemView::StateChanged(ButtonState old_state) {

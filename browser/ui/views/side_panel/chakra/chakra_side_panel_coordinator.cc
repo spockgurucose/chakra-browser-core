@@ -67,11 +67,11 @@ std::unique_ptr<views::View> ChakraSidePanelCoordinator::CreateWebView(
   side_panel_web_view_ = web_view.get();
   LOG(INFO) << "[CHAKRA DEBUG] SidePanelWebUIView created";
 
-  if (!should_create_contents_wrapper) {
-    // SidePanelWebView's initial visibility is hidden. Thus, we need to
-    // call this manually when we don't reload the web contents.
-    web_view->ShowUI();
-  }
+  // Always call ShowUI to mark the content as available.
+  // The WebUI doesn't have a Mojo interface to signal when ready,
+  // so we trigger it immediately. For simple HTML content this is fine.
+  web_view->ShowUI();
+  LOG(INFO) << "[CHAKRA DEBUG] ShowUI called, content marked available";
 
   view_observation_.Observe(web_view.get());
   LOG(INFO) << "[CHAKRA DEBUG] Returning web_view";

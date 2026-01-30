@@ -39,6 +39,8 @@
 #include "brave/grit/brave_generated_resources.h"
 #include "chrome/app/vector_icons/vector_icons.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/browser_navigator.h"
+#include "chrome/browser/ui/browser_navigator_params.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
 #include "chrome/browser/ui/views/event_utils.h"
@@ -118,6 +120,18 @@ gfx::Size SidebarItemsContentsView::CalculatePreferredSize(
 void SidebarItemsContentsView::OnThemeChanged() {
   View::OnThemeChanged();
 
+  LOG(INFO) << "[CHAKRA DEBUG] SidebarItemsContentsView::OnThemeChanged - "
+            << "bounds=" << bounds().ToString()
+            << ", children=" << children().size();
+  for (size_t i = 0; i < children().size(); ++i) {
+    views::View* child = children()[i];
+    LOG(INFO) << "[CHAKRA DEBUG] Child " << i
+              << " bounds=" << child->bounds().ToString()
+              << ", visible=" << child->GetVisible()
+              << ", enabled=" << child->GetEnabled()
+              << ", HitTestable=" << child->HitTestPoint(gfx::Point(0, 0));
+  }
+
   // Skip when each item view is not attached.
   if (children().empty()) {
     return;
@@ -137,6 +151,49 @@ void SidebarItemsContentsView::OnThemeChanged() {
     SetDefaultImageFor(item);
     sidebar_model_->FetchFavicon(item);
   }
+}
+
+bool SidebarItemsContentsView::OnMousePressed(const ui::MouseEvent& event) {
+  LOG(INFO) << "[CHAKRA DEBUG] SidebarItemsContentsView::OnMousePressed at "
+            << event.location().ToString();
+
+  // Find which child was clicked
+  const gfx::Point location = event.location();
+  for (size_t i = 0; i < children().size(); ++i) {
+    views::View* child = children()[i];
+    if (child->bounds().Contains(location)) {
+      LOG(INFO) << "[CHAKRA DEBUG] Click hit child " << i
+                << " at bounds=" << child->bounds().ToString();
+
+      // Get the sidebar item for this index
+      const auto& items = sidebar_model_->GetAllSidebarItems();
+      if (i < items.size()) {
+        const auto& item = items[i];
+        LOG(INFO) << "[CHAKRA DEBUG] Item type: "
+                  << static_cast<int>(item.type)
+                  << ", built_in_item_type: "
+                  << static_cast<int>(item.built_in_item_type)
+                  << ", open_in_panel: " << item.open_in_panel;
+
+        // Directly trigger OnItemPressed logic
+        auto* controller = browser_->GetFeatures().sidebar_controller();
+        if (!controller) {
+          LOG(ERROR) << "[CHAKRA DEBUG] sidebar_controller is NULL!";
+          break;
+        }
+
+        // Check if item opens in panel
+        if (!item.is_web_type() && item.open_in_panel) {
+          LOG(INFO) << "[CHAKRA DEBUG] Directly calling ActivatePanelItem";
+          controller->ActivatePanelItem(item.built_in_item_type);
+          return true;
+        }
+      }
+      break;
+    }
+  }
+
+  return View::OnMousePressed(event);
 }
 
 void SidebarItemsContentsView::Update() {
@@ -259,6 +316,11 @@ void SidebarItemsContentsView::OnContextMenuClosed() {
 void SidebarItemsContentsView::OnItemAdded(const sidebar::SidebarItem& item,
                                            int index,
                                            bool user_gesture) {
+  LOG(INFO) << "[CHAKRA DEBUG] OnItemAdded called: index=" << index
+            << ", type=" << static_cast<int>(item.type)
+            << ", built_in_item_type=" << static_cast<int>(item.built_in_item_type)
+            << ", title=" << item.title
+            << ", open_in_panel=" << item.open_in_panel;
   AddItemView(item, index, user_gesture);
   InvalidateLayout();
 }
@@ -296,14 +358,21 @@ void SidebarItemsContentsView::OnItemMoved(const sidebar::SidebarItem& item,
 void SidebarItemsContentsView::AddItemView(const sidebar::SidebarItem& item,
                                            int index,
                                            bool user_gesture) {
+  LOG(INFO) << "[CHAKRA DEBUG] AddItemView called for index=" << index
+            << ", title=" << item.title;
   auto* item_view =
       AddChildViewAt(std::make_unique<SidebarItemView>(
                          sidebar_model_->GetAllSidebarItems()[index].title),
                      index);
   item_view->set_context_menu_controller(this);
+  LOG(INFO) << "[CHAKRA DEBUG] Setting callback for item_view at index=" << index;
   item_view->SetCallback(
       base::BindRepeating(&SidebarItemsContentsView::OnItemPressed,
                           base::Unretained(this), item_view));
+  LOG(INFO) << "[CHAKRA DEBUG] Callback set for item_view at index=" << index
+            << ", item_view visible=" << item_view->GetVisible()
+            << ", item_view enabled=" << item_view->GetEnabled()
+            << ", preferred_size=" << item_view->GetPreferredSize().ToString();
   item_view->set_drag_controller(drag_controller_);
 
   if (item.is_web_type()) {
@@ -516,23 +585,32 @@ void SidebarItemsContentsView::UpdateItemViewStateAt(size_t index,
 
 void SidebarItemsContentsView::OnItemPressed(const views::View* item,
                                              const ui::Event& event) {
+  LOG(INFO) << "[CHAKRA DEBUG] OnItemPressed called";
   auto* controller = browser_->GetFeatures().sidebar_controller();
   auto index = GetIndexOf(item);
+  LOG(INFO) << "[CHAKRA DEBUG] Item index: " << (index ? *index : -1);
   if (controller->IsActiveIndex(index)) {
+    LOG(INFO) << "[CHAKRA DEBUG] Item is active, deactivating";
     controller->DeactivateCurrentPanel();
     return;
   }
 
   const auto& item_model = controller->model()->GetAllSidebarItems()[*index];
+  LOG(INFO) << "[CHAKRA DEBUG] Item type: " << static_cast<int>(item_model.type)
+            << ", built_in_item_type: " << static_cast<int>(item_model.built_in_item_type)
+            << ", is_web_type: " << item_model.is_web_type()
+            << ", open_in_panel: " << item_model.open_in_panel;
 
   // web panel is not a side panel that's handled by SidePanelCoordinator.
   // It'll be loaded into another contents view in MultiContentsView.
   if (sidebar::IsWebPanelFeatureEnabled() && item_model.is_web_panel_type()) {
+    LOG(INFO) << "[CHAKRA DEBUG] Activating as web panel";
     controller->ActivateItemAt(index);
     return;
   }
 
   if (!item_model.is_web_type() && item_model.open_in_panel) {
+    LOG(INFO) << "[CHAKRA DEBUG] Activating as side panel item";
 #if BUILDFLAG(ENABLE_AI_CHAT)
     if (item_model.built_in_item_type ==
         sidebar::SidebarItem::BuiltInItemType::kChatUI) {
@@ -548,6 +626,8 @@ void SidebarItemsContentsView::OnItemPressed(const views::View* item,
       }
     }
 #endif  // BUILDFLAG(ENABLE_AI_CHAT)
+    LOG(INFO) << "[CHAKRA DEBUG] Calling ActivatePanelItem with type: "
+              << static_cast<int>(item_model.built_in_item_type);
     controller->ActivatePanelItem(item_model.built_in_item_type);
     return;
   }
@@ -594,6 +674,8 @@ ui::ImageModel SidebarItemsContentsView::GetImageForBuiltInItems(
     case sidebar::SidebarItem::BuiltInItemType::kChatUI:
       return get_image_model(kLeoProductBraveLeoIcon, state);
 #endif
+    case sidebar::SidebarItem::BuiltInItemType::kChakra:
+      return get_image_model(kChakraIcon, state);
     default:
       break;
   }
