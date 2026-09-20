@@ -32,6 +32,7 @@ void NewTorConnectionForSite(Browser*);
 #endif
 
 void ToggleAIChat(Browser* browser);
+void ToggleChakraPanel(Browser* browser);
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
 void ShowWalletBubble(Browser* browser);

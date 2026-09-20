@@ -43,6 +43,7 @@ SidebarItemAddButton::SidebarItemAddButton(
 SidebarItemAddButton::~SidebarItemAddButton() = default;
 
 void SidebarItemAddButton::OnButtonPressed() {
+  LOG(INFO) << "[CHAKRA DEBUG] SidebarItemAddButton::OnButtonPressed called";
   if (IsBubbleVisible()) {
     return;
   }

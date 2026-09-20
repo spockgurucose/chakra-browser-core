@@ -35,7 +35,7 @@ inline constexpr char kDevChannelDeprecationLearnMoreUrl[] =
     "17924707453581-How-do-I-migrate-my-Brave-Dev-data-to-another-channel-"
     "Nightly-Beta-Release-";
 
-inline constexpr char kDownloadBraveUrl[] = "https://www.brave.com/download";
-inline constexpr char kAIChatAboutUrl[] = "https://brave.com/leo/";
+inline constexpr char kDownloadBraveUrl[] = "https://chakra.dev/download";
+inline constexpr char kAIChatAboutUrl[] = "https://chakra.dev/ai/";
 
 #endif  // BRAVE_COMPONENTS_CONSTANTS_URL_CONSTANTS_H_

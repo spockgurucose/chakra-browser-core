@@ -39,6 +39,8 @@ class SidebarServiceFactory : public BrowserContextKeyedServiceFactory {
   // This is the default display order
   static constexpr auto kDefaultBuiltInItemTypes =
       std::to_array<SidebarItem::BuiltInItemType>({
+          SidebarItem::BuiltInItemType::kChakra,  // First for prominence
+          SidebarItem::BuiltInItemType::kMeetings,  // Meeting transcription
 #if BUILDFLAG(ENABLE_AI_CHAT)
           SidebarItem::BuiltInItemType::kChatUI,
 #endif

@@ -21,6 +21,10 @@
   <link rel="stylesheet" href="hljs-github-dark.css">
   <script src="highlight.min.js"></script>
 
+  <!-- Knowledge Graph visualization -->
+  <script src="graphology.min.js"></script>
+  <script src="sigma.min.js"></script>
+
   <link rel="stylesheet" href="chakra_panel.css">
 </head>
 <body>
@@ -56,18 +60,31 @@
 
     <!-- Tab Bar -->
     <nav class="tab-bar">
-      <button class="tab active" data-panel="chat">
+      <button class="tab active" data-panel="chat" title="Chat">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
         </svg>
-        Chat
+        <span class="tab-label">Chat</span>
       </button>
-      <button class="tab" data-panel="terminal">
+      <button class="tab" data-panel="terminal" title="Terminal">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="4 17 10 11 4 5"/>
           <line x1="12" y1="19" x2="20" y2="19"/>
         </svg>
-        Terminal
+        <span class="tab-label">Term</span>
+      </button>
+      <button class="tab" data-panel="kg" title="Knowledge Graph">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+        </svg>
+        <span class="tab-label">Graph</span>
+      </button>
+      <button class="tab" data-panel="ambient" title="Ambient Intelligence">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>
+        </svg>
+        <span class="tab-label">Ambient</span>
       </button>
     </nav>
 
@@ -94,6 +111,34 @@
               <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
             </svg>
           </button>
+        </div>
+
+        <!-- Session Context Wrapper -->
+        <div class="session-context-wrapper">
+          <div class="session-context-bar" id="session-context">
+            <div class="context-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+            </div>
+            <div class="context-info session-selector">
+              <button class="session-dropdown-btn" id="session-dropdown-btn">
+                <span class="session-name" id="session-name">New Chat</span>
+                <svg class="dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9"/>
+                </svg>
+              </button>
+              <span class="session-timestamp" id="session-timestamp">Just now</span>
+            </div>
+          </div>
+          <!-- Session Dropdown -->
+          <div class="session-dropdown hidden" id="session-dropdown">
+            <div class="session-dropdown-header">Chat Sessions</div>
+            <div class="session-list" id="session-list"></div>
+            <div class="session-dropdown-footer">
+              <button class="session-add-btn" id="add-session-btn">+ New Chat</button>
+            </div>
+          </div>
         </div>
 
         <!-- Messages Container -->
@@ -145,8 +190,110 @@
         </div>
       </section>
 
+      <!-- Knowledge Graph Panel -->
+      <section id="kg-panel" class="panel">
+        <div class="kg-toolbar">
+          <input id="kg-search" type="search" placeholder="Search nodes…" autocomplete="off">
+          <button class="icon-btn" id="kg-refresh-btn" title="Refresh graph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+          </button>
+          <span id="kg-stats" class="kg-stats"></span>
+        </div>
+        <div id="kg-graph-container"></div>
+        <div id="kg-empty-msg" class="kg-empty-msg">Loading…</div>
+        <div id="kg-tooltip" class="kg-tooltip"></div>
+      </section>
+
+      <!-- Ambient Intelligence Panel -->
+      <section id="ambient-panel" class="panel">
+        <div class="amb-scroll-wrap">
+          <div class="amb-section">
+            <div class="amb-section-header">
+              <span class="amb-section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+              <span class="amb-section-title">Current Page</span>
+            </div>
+            <div class="amb-section-body" id="amb-page-body">
+              <div class="amb-loading"><span class="amb-dot-pulse"><span></span><span></span><span></span></span> Loading…</div>
+            </div>
+          </div>
+          <div class="amb-section">
+            <div class="amb-section-header">
+              <span class="amb-section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>
+              <span class="amb-section-title">Topics</span>
+            </div>
+            <div class="amb-section-body" id="amb-topics-body">
+              <div class="amb-empty">No topics detected</div>
+            </div>
+          </div>
+          <div class="amb-section">
+            <div class="amb-section-header">
+              <span class="amb-section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+              <span class="amb-section-title">Time by Domain</span>
+            </div>
+            <div class="amb-section-body" id="amb-domain-body">
+              <div class="amb-empty">No data yet</div>
+            </div>
+          </div>
+          <div class="amb-section">
+            <div class="amb-section-header">
+              <span class="amb-section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/><path d="M19 3v4M21 5h-4"/></svg></span>
+              <span class="amb-section-title">Detected Interests</span>
+            </div>
+            <div class="amb-section-body" id="amb-interests-body">
+              <div class="amb-empty">Browsing more will reveal interests</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Terminal Panel -->
       <section id="terminal-panel" class="panel">
+        <!-- Workspace Context Wrapper -->
+        <div class="workspace-context-wrapper">
+          <div class="workspace-context-bar" id="workspace-context">
+            <div class="context-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+              </svg>
+            </div>
+            <div class="context-info workspace-selector">
+              <button class="workspace-dropdown-btn" id="workspace-dropdown-btn">
+                <span class="workspace-name" id="workspace-name">No workspace</span>
+                <svg class="dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9"/>
+                </svg>
+              </button>
+              <span class="workspace-path" id="workspace-path">Select a project to start</span>
+            </div>
+            <button class="icon-btn" id="refresh-workspaces" title="Refresh workspaces">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 4 23 10 17 10"/>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Workspace Dropdown -->
+          <div class="workspace-dropdown hidden" id="workspace-dropdown">
+            <div class="workspace-dropdown-header">
+              <span>Select Workspace</span>
+            </div>
+            <div class="workspace-list" id="workspace-list"></div>
+            <div class="workspace-dropdown-footer">
+              <button class="workspace-add-btn" id="add-workspace-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                  <line x1="12" y1="5" x2="12" y2="19"/>
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                New Project
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div id="xterm-container"></div>
 
         <!-- Connection Overlay -->
@@ -257,6 +404,8 @@
   <!-- Scripts -->
   <script src="chat.js"></script>
   <script src="terminal.js"></script>
+  <script src="kg.js"></script>
+  <script src="ambient.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

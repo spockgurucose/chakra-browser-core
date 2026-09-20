@@ -175,6 +175,7 @@ class NewTabPageHandler : public mojom::NewTabPageHandler {
   void OpenVPNAccountPage(brave_vpn::mojom::ManageURLType url_type,
                           OpenVPNAccountPageCallback callback) override;
   void ReportVPNWidgetUsage(ReportVPNWidgetUsageCallback callback) override;
+  void OpenChakraSidePanel(OpenChakraSidePanelCallback callback) override;
 
  private:
   void OnCustomBackgroundsSelected(ShowCustomBackgroundChooserCallback callback,

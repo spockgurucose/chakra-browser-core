@@ -5,7 +5,10 @@
 
 #include "brave/browser/ntp_background/new_tab_takeover_infobar_delegate.h"
 
+#include "brave/components/brave_rewards/core/buildflags/buildflags.h"
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
 #include "brave/components/brave_rewards/core/pref_names.h"
+#endif
 #include "brave/components/ntp_background_images/browser/new_tab_takeover_infobar_util.h"
 #include "brave/components/ntp_background_images/common/infobar_constants.h"
 #include "brave/components/ntp_background_images/common/pref_names.h"
@@ -56,9 +59,15 @@ class NewTabTakeoverInfoBarDelegateTest
     EXPECT_THAT(GetInfobarManager()->infobars(), ::testing::IsEmpty());
   }
 
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
   void SetRewardsEnabled(bool enabled) {
     GetPrefs()->SetBoolean(brave_rewards::prefs::kEnabled, enabled);
   }
+#else
+  void SetRewardsEnabled(bool /*enabled*/) {
+    // Rewards is disabled at build time, nothing to do.
+  }
+#endif
 
  private:
 #if !BUILDFLAG(IS_ANDROID)
@@ -83,6 +92,7 @@ TEST_F(NewTabTakeoverInfoBarDelegateTest,
       ::testing::Eq(kNewTabTakeoverInfobarRemainingDisplayCountThreshold - 1));
 }
 
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
 TEST_F(NewTabTakeoverInfoBarDelegateTest,
        ShouldNotDisplayInfobarIfShouldSupportConfirmationsForRewards) {
   SetRewardsEnabled(/*enabled=*/true);
@@ -94,6 +104,7 @@ TEST_F(NewTabTakeoverInfoBarDelegateTest,
 
   VerifyInfobarWasNotDisplayedExpectation();
 }
+#endif
 
 TEST_F(NewTabTakeoverInfoBarDelegateTest,
        ShouldDisplayInfobarWhenThresholdHasNotBeenExceeded) {

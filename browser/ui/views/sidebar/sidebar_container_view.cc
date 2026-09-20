@@ -257,16 +257,20 @@ void SidebarContainerView::UpdateBorder() {
 
 void SidebarContainerView::SetSidebarShowOption(ShowSidebarOption show_option) {
   DVLOG(2) << __func__;
+  LOG(INFO) << "[CHAKRA DEBUG] SetSidebarShowOption called with option: "
+            << static_cast<int>(show_option);
 
   show_sidebar_option_ = show_option;
 
   const bool is_panel_visible = side_panel_->GetVisible();
   if (show_sidebar_option_ == ShowSidebarOption::kShowAlways) {
+    LOG(INFO) << "[CHAKRA DEBUG] Showing sidebar (kShowAlways)";
     is_panel_visible ? ShowSidebarAll() : ShowSidebarControlView();
     return;
   }
 
   if (show_sidebar_option_ == ShowSidebarOption::kShowNever) {
+    LOG(INFO) << "[CHAKRA DEBUG] Hiding sidebar (kShowNever)";
     if (!is_panel_visible) {
       HideSidebarAll();
     }
@@ -313,10 +317,14 @@ void SidebarContainerView::UpdateBackground() {
 void SidebarContainerView::AddChildViews() {
   sidebar_control_view_ = AddChildView(
       std::make_unique<SidebarControlView>(this, GetBraveBrowser()));
-  sidebar_control_view_->SetPaintToLayer();
+  // CHAKRA FIX: Disabled SetPaintToLayer() to fix sidebar click events on macOS.
+  // The composited layer was blocking mouse event delivery to the Views framework.
+  // See docs/debugging/sidebar-click-investigation.md for details.
+  // sidebar_control_view_->SetPaintToLayer();
 
   // To prevent showing layered-children while its bounds is invisible.
-  sidebar_control_view_->layer()->SetMasksToBounds(true);
+  // Note: This requires a layer, but we're disabling it for now to test clicks.
+  // sidebar_control_view_->layer()->SetMasksToBounds(true);
 
   // Hide by default. Visibility will be controlled by show options callback
   // later.
@@ -342,8 +350,19 @@ void SidebarContainerView::Layout(PassKey) {
   const int control_view_x =
       sidebar_on_left_ ? 0 : width() - control_view_width;
   const int side_panel_x = sidebar_on_left_ ? control_view_width : 0;
+  LOG(INFO) << "[CHAKRA DEBUG] SidebarContainerView::Layout - "
+            << "this bounds=" << bounds().ToString()
+            << ", control_view_x=" << control_view_x
+            << ", control_view_width=" << control_view_width
+            << ", height=" << height()
+            << ", control_view visible=" << sidebar_control_view_->GetVisible()
+            << ", GetBoundsInScreen=" << GetBoundsInScreen().ToString();
   sidebar_control_view_->SetBounds(control_view_x, 0, control_view_width,
                                    height());
+  LOG(INFO) << "[CHAKRA DEBUG] After SetBounds - control_view bounds="
+            << sidebar_control_view_->bounds().ToString()
+            << ", control_view BoundsInScreen="
+            << sidebar_control_view_->GetBoundsInScreen().ToString();
   if (side_panel_->GetVisible()) {
     gfx::Rect side_panel_bounds(side_panel_x, 0, width() - control_view_width,
                                 height());
@@ -420,7 +439,21 @@ bool SidebarContainerView::ShouldForceShowSidebar() const {
          sidebar_control_view_->IsBubbleWidgetVisible();
 }
 
+void SidebarContainerView::OnEvent(ui::Event* event) {
+  LOG(INFO) << "[CHAKRA DEBUG] SidebarContainerView::OnEvent - "
+            << "type=" << static_cast<int>(event->type())
+            << ", name=" << event->GetName()
+            << ", location=" << (event->IsLocatedEvent()
+                ? event->AsLocatedEvent()->location().ToString()
+                : "N/A");
+  View::OnEvent(event);
+}
+
 void SidebarContainerView::OnMouseEntered(const ui::MouseEvent& event) {
+  LOG(INFO) << "[CHAKRA DEBUG] SidebarContainerView::OnMouseEntered at "
+            << event.location().ToString()
+            << ", visible=" << GetVisible()
+            << ", bounds=" << bounds().ToString();
   if (show_sidebar_option_ != ShowSidebarOption::kShowOnMouseOver) {
     return;
   }

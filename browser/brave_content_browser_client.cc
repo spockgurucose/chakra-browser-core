@@ -41,8 +41,11 @@
 #include "brave/browser/skus/skus_service_factory.h"
 #include "brave/browser/ui/brave_ui_features.h"
 #include "brave/browser/ui/webui/ads_internals/ads_internals_ui.h"
-#include "brave/browser/ui/webui/brave_rewards/rewards_page_ui.h"
 #include "brave/browser/ui/webui/skus_internals_ui.h"
+#include "brave/components/brave_rewards/core/buildflags/buildflags.h"
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
+#include "brave/browser/ui/webui/brave_rewards/rewards_page_ui.h"
+#endif
 #include "brave/browser/updater/buildflags.h"
 #include "brave/browser/url_sanitizer/url_sanitizer_service_factory.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
@@ -53,7 +56,9 @@
 #include "brave/components/brave_education/buildflags.h"
 #include "brave/components/brave_news/common/buildflags/buildflags.h"
 #include "brave/components/brave_origin/common/mojom/brave_origin_settings.mojom.h"
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
 #include "brave/components/brave_rewards/content/rewards_protocol_navigation_throttle.h"
+#endif
 #include "brave/components/brave_search/browser/backup_results_service.h"
 #include "brave/components/brave_search/browser/brave_search_default_host.h"
 #include "brave/components/brave_search/browser/brave_search_default_host_private.h"
@@ -155,7 +160,9 @@
 #include "brave/browser/ui/geolocation/brave_geolocation_permission_tab_helper.h"
 #include "brave/browser/ui/webui/brave_new_tab_page_refresh/brave_new_tab_page.mojom.h"
 #include "brave/browser/ui/webui/brave_new_tab_page_refresh/brave_new_tab_page_ui.h"
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
 #include "brave/browser/ui/webui/brave_rewards/rewards_page_top_ui.h"
+#endif
 #include "brave/browser/ui/webui/brave_settings_ui.h"
 #include "brave/browser/ui/webui/brave_shields/shields_panel_ui.h"
 #include "brave/browser/ui/webui/email_aliases/email_aliases_panel_ui.h"
@@ -720,24 +727,34 @@ void BraveContentBrowserClient::RegisterWebUIInterfaceBrokers(
     registry.ForWebUI<SkusInternalsUI>().Add<skus::mojom::SkusInternals>();
   }
 
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
   registry.ForWebUI<brave_rewards::RewardsPageUI>()
       .Add<brave_rewards::mojom::RewardsPageHandler>();
+#endif
 
 #if !BUILDFLAG(IS_ANDROID)
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
-  registry.ForWebUI<WalletPageUI>()
-      .Add<brave_wallet::mojom::PageHandlerFactory>()
-      .Add<brave_rewards::mojom::RewardsPageHandler>();
+  auto wallet_page_registration =
+      registry.ForWebUI<WalletPageUI>()
+          .Add<brave_wallet::mojom::PageHandlerFactory>();
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
+  wallet_page_registration.Add<brave_rewards::mojom::RewardsPageHandler>();
+#endif
 
-  registry.ForWebUI<WalletPanelUI>()
-      .Add<brave_wallet::mojom::PanelHandlerFactory>()
-      .Add<brave_rewards::mojom::RewardsPageHandler>();
+  auto wallet_panel_registration =
+      registry.ForWebUI<WalletPanelUI>()
+          .Add<brave_wallet::mojom::PanelHandlerFactory>();
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
+  wallet_panel_registration.Add<brave_rewards::mojom::RewardsPageHandler>();
+#endif
 #endif
 
   auto ntp_refresh_registration =
       registry.ForWebUI<BraveNewTabPageUI>()
           .Add<brave_new_tab_page_refresh::mojom::NewTabPageHandler>()
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
           .Add<brave_rewards::mojom::RewardsPageHandler>()
+#endif
 #if BUILDFLAG(ENABLE_BRAVE_NEWS)
           .Add<brave_news::mojom::BraveNewsController>()
 #endif
@@ -976,9 +993,11 @@ void BraveContentBrowserClient::RegisterBrowserInterfaceBindersForFrame(
       brave_private_new_tab::mojom::PageHandler, BravePrivateNewTabUI>(map);
   content::RegisterWebUIControllerInterfaceBinder<
       brave_shields::mojom::PanelHandlerFactory, ShieldsPanelUI>(map);
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
   content::RegisterWebUIControllerInterfaceBinder<
       brave_rewards::mojom::RewardsPageHandler,
       brave_rewards::RewardsPageTopUI>(map);
+#endif
 
   map->Add<color_change_listener::mojom::PageHandler>(
       base::BindRepeating(&MaybeBindColorChangeHandler));
@@ -1297,9 +1316,11 @@ bool BraveContentBrowserClient::HandleURLOverrideRewrite(
 
 void BraveContentBrowserClient::CreateThrottlesForNavigation(
     content::NavigationThrottleRegistry& registry) {
-  // inserting the navigation throttle at the fist position before any java
+  // inserting the navigation throttle at the first position before any java
   // navigation happens
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
   brave_rewards::RewardsProtocolNavigationThrottle::MaybeCreateAndAdd(registry);
+#endif
 
   ChromeContentBrowserClient::CreateThrottlesForNavigation(registry);
 

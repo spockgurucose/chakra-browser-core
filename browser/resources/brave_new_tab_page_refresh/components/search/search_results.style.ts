@@ -3,12 +3,18 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { color, font, gradient } from '@brave/leo/tokens/css/variables'
+import { font } from '@brave/leo/tokens/css/variables'
 import { scoped } from '$web-common/scoped_css'
 
 export const style = scoped.css`
 
   & {
+    /* Tadao Ando Design System */
+    --color-concrete-medium: #404040;
+    --color-concrete-light: #525252;
+    --color-warm-white: #f5f2ed;
+    --color-amber: #d4a574;
+
     display: flex;
     flex-direction: column;
   }
@@ -28,11 +34,12 @@ export const style = scoped.css`
     display: flex;
     align-items: center;
     gap: 12px;
-    color: ${color.text.primary};
+    color: var(--color-warm-white);
     text-decoration: none;
+    transition: background 120ms;
 
     &:hover, &.selected {
-      background: ${color.neutral['10']};
+      background: var(--color-concrete-medium);
     }
   }
 
@@ -73,12 +80,13 @@ export const style = scoped.css`
     justify-content: center;
 
     &.brave-leo-icon {
-      --leo-icon-color: #fff;
-      background: ${gradient.iconsActive};
+      --leo-icon-color: var(--color-warm-white);
+      background: linear-gradient(135deg, var(--color-amber) 0%, #b8956a 100%);
     }
 
     &.search-icon {
       --leo-icon-size: 16px;
+      --leo-icon-color: var(--color-concrete-light);
     }
   }
 
@@ -91,7 +99,7 @@ export const style = scoped.css`
 
   .description {
     font: ${font.small.regular};
-    color: ${color.neutral['30']};
+    color: var(--color-concrete-light);
   }
 
   .suggestions-prompt {
@@ -99,7 +107,7 @@ export const style = scoped.css`
     display: flex;
     flex-direction: column;
     gap: 12px;
-    background: ${color.container.interactive};
+    background: var(--color-concrete-medium);
 
     h4 {
       font: ${font.default.semibold};

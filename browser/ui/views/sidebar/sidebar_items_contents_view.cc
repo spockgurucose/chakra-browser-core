@@ -676,6 +676,8 @@ ui::ImageModel SidebarItemsContentsView::GetImageForBuiltInItems(
 #endif
     case sidebar::SidebarItem::BuiltInItemType::kChakra:
       return get_image_model(kChakraIcon, state);
+    case sidebar::SidebarItem::BuiltInItemType::kMeetings:
+      return get_image_model(kMeetingsIcon, state);
     default:
       break;
   }

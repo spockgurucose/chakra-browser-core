@@ -3,10 +3,17 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { color, font } from '@brave/leo/tokens/css/variables'
+import { font } from '@brave/leo/tokens/css/variables'
 import { scoped } from '$web-common/scoped_css'
 
 export const style = scoped.css`
+  & {
+    /* Tadao Ando Design System */
+    --color-concrete-medium: #404040;
+    --color-cream: #e8e4dc;
+    --color-amber: #d4a574;
+  }
+
   .engine-icon {
     --leo-icon-size: var(--search-engine-icon-size, 16px);
     height: var(--leo-icon-size);
@@ -17,14 +24,15 @@ export const style = scoped.css`
   .engine-picker-button {
     padding: 7px;
     border-radius: 4px;
+    transition: background-color 120ms;
 
     &:hover {
-      background-color: ${color.container.interactive};
+      background-color: var(--color-concrete-medium);
     }
 
     &.open {
-      background-color: ${color.container.interactive};
-      border-color: ${color.divider.interactive};
+      background-color: var(--color-concrete-medium);
+      border-color: var(--color-amber);
     }
   }
 
@@ -38,12 +46,12 @@ export const style = scoped.css`
 
     &[data-customize] {
       font: ${font.components.buttonSmall};
-      color: ${color.text.secondary};
+      color: var(--color-cream);
       justify-content: center;
     }
   }
 
   .divider {
-    border-top: solid 1px ${color.divider.subtle};
+    border-top: solid 1px var(--color-concrete-medium);
   }
 `

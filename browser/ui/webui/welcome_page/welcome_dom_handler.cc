@@ -38,6 +38,8 @@ constexpr char16_t kChromeBetaMacBrowserName[] = u"Chrome Beta";
 constexpr char16_t kChromeDevMacBrowserName[] = u"Chrome Dev";
 constexpr char16_t kChromeBetaLinuxBrowserName[] = u"Google Chrome (beta)";
 constexpr char16_t kChromeDevLinuxBrowserName[] = u"Google Chrome (unstable)";
+constexpr char16_t kChromeBetaWinBrowserName[] = u"Google Chrome Beta";
+constexpr char16_t kChromeDevWinBrowserName[] = u"Google Chrome Dev";
 constexpr char kP3AOnboardingHistogramName[] =
     "Brave.Welcome.InteractionStatus.2";
 constexpr size_t kMaxP3AOnboardingPhases = 3;
@@ -55,15 +57,13 @@ void RecordP3AHistogram(size_t last_onboarding_phase) {
 }
 
 bool IsChromeBeta(const std::u16string& browser_name) {
-  return browser_name ==
-             l10n_util::GetStringUTF16(IDS_CHROME_SHORTCUT_NAME_BETA) ||
+  return browser_name == kChromeBetaWinBrowserName ||
          browser_name == kChromeBetaMacBrowserName ||
          browser_name == kChromeBetaLinuxBrowserName;
 }
 
 bool IsChromeDev(const std::u16string& browser_name) {
-  return browser_name ==
-             l10n_util::GetStringUTF16(IDS_CHROME_SHORTCUT_NAME_DEV) ||
+  return browser_name == kChromeDevWinBrowserName ||
          browser_name == kChromeDevMacBrowserName ||
          browser_name == kChromeDevLinuxBrowserName;
 }

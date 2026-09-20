@@ -16,7 +16,7 @@ import WebAnimationPlayer from '../../api/web_animation_player'
 import DataContext from '../../state/context'
 import { shouldPlayAnimations, useViewTypeTransition } from '../../state/hooks'
 
-import braveLogoUrl from '../../assets/brave_logo_3d@2x.webp'
+import chakraLogoUrl from '../../assets/chakra_logo@2x.png'
 
 function Welcome () {
   const { viewType, setViewType, scenes } = React.useContext(DataContext)
@@ -67,7 +67,7 @@ function Welcome () {
   return (
     <S.Box ref={shouldPlayAnimations ? ref : null}>
       <div className="view-logo-box">
-        <img src={braveLogoUrl} />
+        <img src={chakraLogoUrl} />
       </div>
       <div className={classnames({ 'view-content': true, 'initial': shouldPlayAnimations })}>
         <div className="view-header-box">

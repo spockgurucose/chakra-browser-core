@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { color, font } from '@brave/leo/tokens/css/variables'
+import { font } from '@brave/leo/tokens/css/variables'
 import { scoped } from '$web-common/scoped_css'
 
 export const collapsedTileColumnCount = 6
@@ -21,6 +21,14 @@ export const style = scoped.css`
     --self-tile-height: ${tileHeight}px;
     --self-tile-icon-size: 56px;
     --self-transition-duration: 180ms;
+
+    /* Tadao Ando Design System */
+    --color-concrete: #2d2d2d;
+    --color-concrete-medium: #404040;
+    --color-concrete-light: #525252;
+    --color-warm-white: #f5f2ed;
+    --color-cream: #e8e4dc;
+    --color-amber: #d4a574;
 
     width: 100%;
     container-type: inline-size;
@@ -85,7 +93,7 @@ export const style = scoped.css`
 
   .top-site-icon {
     --leo-icon-size: 32px;
-    --leo-icon-color: ${color.white};
+    --leo-icon-color: var(--color-warm-white);
 
     position: relative;
     margin: 0 calc((var(--self-tile-width) - var(--self-tile-icon-size)) / 2);
@@ -93,30 +101,14 @@ export const style = scoped.css`
     height: var(--self-tile-icon-size);
     padding: 12px;
     border-radius: 16px;
-    background: rgba(217, 217, 222, 0.56);
+    background: var(--color-concrete);
+    border: 1px solid var(--color-concrete-medium);
     backdrop-filter: blur(50px);
     display: flex;
     align-items: center;
     justify-content: center;
-
-    /* Gradient border */
-    &::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 16px;
-      padding: 1px;
-      background: linear-gradient(
-        156.52deg,
-        rgba(0, 0, 0, 0.05) 2.12%,
-        rgba(0, 0, 0, 0) 39%,
-        rgba(0, 0, 0, 0) 54.33%,
-        rgba(0, 0, 0, 0.15) 93.02%);
-      mask:
-        linear-gradient(#fff 0 0) content-box,
-        linear-gradient(#fff 0 0);
-      mask-composite: exclude;
-    }
+    transition: background var(--self-transition-duration),
+                border-color var(--self-transition-duration);
 
     img {
       width: 100%;
@@ -126,19 +118,21 @@ export const style = scoped.css`
   }
 
   .top-site-tile:hover .top-site-icon {
-    background: rgba(217, 217, 222, 0.66);
+    background: var(--color-concrete-medium);
+    border-color: var(--color-amber);
   }
 
   .top-site-tile:focus-visible {
     outline: none;
 
     .top-site-icon {
-      background: rgba(217, 217, 222, 0.66);
+      background: var(--color-concrete-medium);
+      border-color: var(--color-amber);
     }
   }
 
   .top-site-title {
-    color: ${color.white};
+    color: var(--color-cream);
     width: 100%;
     white-space: nowrap;
     overflow: hidden;
@@ -153,7 +147,7 @@ export const style = scoped.css`
   }
 
   .menu-button {
-    --leo-icon-color: rgba(255, 255, 255, .8);
+    --leo-icon-color: var(--color-cream);
     --leo-icon-size: 24px;
 
     anchor-name: --top-sites-menu-button;
@@ -169,13 +163,17 @@ export const style = scoped.css`
 
     &:focus-visible {
       opacity: 1;
-      background: rgba(255, 255, 255, .35);
+      background: var(--color-concrete-medium);
       outline: none;
+    }
+
+    &:hover {
+      --leo-icon-color: var(--color-amber);
     }
   }
 
   .menu-divider {
-    border-top: solid 1px ${color.divider.subtle};
+    border-top: solid 1px var(--color-concrete-medium);
 
     &:first-child, &:last-child {
       display: none;
@@ -204,10 +202,10 @@ export const style = scoped.css`
   }
 
   .page-nav {
-    --leo-navdots-active-color: #fff;
-    --leo-navdots-active-color-hover: #fff;
-    --leo-navdots-color: #fff;
-    --leo-navdots-color-hover: #fff;
+    --leo-navdots-active-color: var(--color-amber);
+    --leo-navdots-active-color-hover: var(--color-amber);
+    --leo-navdots-color: var(--color-concrete-light);
+    --leo-navdots-color-hover: var(--color-cream);
 
     margin-top: 16px;
     opacity: 1;

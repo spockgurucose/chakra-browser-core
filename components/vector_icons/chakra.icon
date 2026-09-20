@@ -1,0 +1,84 @@
+// Copyright (c) 2024 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at http://mozilla.org/MPL/2.0/.
+
+// Chakra Browser icon
+// Dharma wheel (Dharmachakra) - a filled design
+
+CANVAS_DIMENSIONS, 24,
+
+// Outer ring (as a filled annulus - outer circle minus inner circle)
+CIRCLE, 12, 12, 11,
+NEW_PATH,
+PATH_MODE_CLEAR,
+CIRCLE, 12, 12, 9,
+NEW_PATH,
+
+// Hub (center filled circle)
+CIRCLE, 12, 12, 3,
+NEW_PATH,
+
+// Spokes - using rectangles/paths
+// Vertical spoke (top)
+MOVE_TO, 11.25, 2,
+LINE_TO, 12.75, 2,
+LINE_TO, 12.75, 9,
+LINE_TO, 11.25, 9,
+CLOSE,
+NEW_PATH,
+
+// Vertical spoke (bottom)
+MOVE_TO, 11.25, 15,
+LINE_TO, 12.75, 15,
+LINE_TO, 12.75, 22,
+LINE_TO, 11.25, 22,
+CLOSE,
+NEW_PATH,
+
+// Horizontal spoke (left)
+MOVE_TO, 2, 11.25,
+LINE_TO, 9, 11.25,
+LINE_TO, 9, 12.75,
+LINE_TO, 2, 12.75,
+CLOSE,
+NEW_PATH,
+
+// Horizontal spoke (right)
+MOVE_TO, 15, 11.25,
+LINE_TO, 22, 11.25,
+LINE_TO, 22, 12.75,
+LINE_TO, 15, 12.75,
+CLOSE,
+NEW_PATH,
+
+// Diagonal spoke (NW to center)
+MOVE_TO, 4.34, 5.4,
+LINE_TO, 5.4, 4.34,
+LINE_TO, 9.7, 8.64,
+LINE_TO, 8.64, 9.7,
+CLOSE,
+NEW_PATH,
+
+// Diagonal spoke (center to SE)
+MOVE_TO, 14.3, 15.36,
+LINE_TO, 15.36, 14.3,
+LINE_TO, 19.66, 18.6,
+LINE_TO, 18.6, 19.66,
+CLOSE,
+NEW_PATH,
+
+// Diagonal spoke (NE to center)
+MOVE_TO, 18.6, 4.34,
+LINE_TO, 19.66, 5.4,
+LINE_TO, 15.36, 9.7,
+LINE_TO, 14.3, 8.64,
+CLOSE,
+NEW_PATH,
+
+// Diagonal spoke (center to SW)
+MOVE_TO, 8.64, 14.3,
+LINE_TO, 9.7, 15.36,
+LINE_TO, 5.4, 19.66,
+LINE_TO, 4.34, 18.6,
+CLOSE

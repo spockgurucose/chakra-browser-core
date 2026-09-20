@@ -10,6 +10,8 @@
 
 class BraveShieldsUIContentsCache;
 class BraveVPNController;
+class ChakraSidePanelCoordinator;
+class MeetingsSidePanelCoordinator;
 class PlaylistSidePanelCoordinator;
 
 namespace brave_rewards {
@@ -52,6 +54,14 @@ class BrowserWindowFeatures : public BrowserWindowFeatures_ChromiumImpl {
     return playlist_side_panel_coordinator_.get();
   }
 
+  ChakraSidePanelCoordinator* chakra_side_panel_coordinator() {
+    return chakra_side_panel_coordinator_.get();
+  }
+
+  MeetingsSidePanelCoordinator* meetings_side_panel_coordinator() {
+    return meetings_side_panel_coordinator_.get();
+  }
+
   email_aliases::EmailAliasesController* email_aliases_controller() {
     return email_aliases_controller_.get();
   }
@@ -67,6 +77,9 @@ class BrowserWindowFeatures : public BrowserWindowFeatures_ChromiumImpl {
       rewards_panel_coordinator_;
   std::unique_ptr<PlaylistSidePanelCoordinator>
       playlist_side_panel_coordinator_;
+  std::unique_ptr<ChakraSidePanelCoordinator> chakra_side_panel_coordinator_;
+  std::unique_ptr<MeetingsSidePanelCoordinator>
+      meetings_side_panel_coordinator_;
   std::unique_ptr<email_aliases::EmailAliasesController>
       email_aliases_controller_;
   std::unique_ptr<BraveShieldsUIContentsCache> brave_shields_ui_contents_cache_;

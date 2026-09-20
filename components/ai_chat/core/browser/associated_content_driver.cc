@@ -40,11 +40,11 @@ GetSearchQuerySummaryNetworkTrafficAnnotationTag() {
       "ai_chat_associated_content_driver",
       R"(
       semantics {
-        sender: "Brave Leo AI Chat"
+        sender: "Chakra AI Chat"
         description:
           "This sender is used to get search query summary from Brave search."
         trigger:
-          "Triggered by uses of Brave Leo AI Chat on Brave Search SERP."
+          "Triggered by uses of Chakra AI Chat on Brave Search SERP."
         data:
           "User's search query and the corresponding summary."
         destination: WEBSITE

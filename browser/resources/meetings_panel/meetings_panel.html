@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chakra Meetings</title>
+  <link rel="stylesheet" href="meetings_panel.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header id="header">
+      <div class="header-title">
+        <span class="header-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></span>
+        <h1>Meetings</h1>
+      </div>
+      <button id="settings-btn" class="icon-btn" title="Setup Status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    </header>
+
+    <!-- Auto-Setup Progress (shown during first-run dependency installation) -->
+    <div id="setup-progress" style="display: none;">
+      <div class="setup-progress-container">
+        <div class="setup-progress-header">
+          <span class="setup-spinner"></span>
+          <span id="setup-progress-text">Setting up...</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar" id="setup-progress-bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Permission Required Banner -->
+    <div id="permission-banner" class="banner banner-permission" style="display: none;">
+      <div class="banner-permission-content">
+        <div class="banner-permission-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <div class="banner-permission-text">
+          <strong>Screen Recording permission required</strong>
+          <span>Add "Chakra Browser Development" in Screen & System Audio Recording settings</span>
+        </div>
+      </div>
+      <div class="banner-permission-actions">
+        <button id="permission-settings-btn" class="btn btn-primary btn-sm">Open Settings</button>
+        <button id="permission-dismiss-btn" class="btn btn-ghost btn-sm">Dismiss</button>
+      </div>
+    </div>
+
+    <!-- Meeting Detection Banner -->
+    <div id="detection-banner" class="banner banner-info" style="display: none;">
+      <div class="banner-content">
+        <span id="detection-text">Meeting detected</span>
+      </div>
+      <div class="banner-actions">
+        <button id="detection-record" class="btn btn-primary btn-sm">Record</button>
+        <button id="detection-dismiss" class="btn btn-ghost btn-sm">Dismiss</button>
+      </div>
+    </div>
+
+    <!-- Recording State -->
+    <div id="recording-section" style="display: none;">
+      <div class="recording-indicator">
+        <span class="recording-dot"></span>
+        <span id="recording-timer">00:00</span>
+      </div>
+      <button id="stop-btn" class="btn btn-danger">Stop Recording</button>
+    </div>
+
+    <!-- Idle State -->
+    <div id="idle-section">
+      <button id="start-btn" class="btn btn-primary btn-lg">Start Recording</button>
+      <p class="hint">Records audio from the active browser tab</p>
+    </div>
+
+    <!-- Processing State -->
+    <div id="processing-section" style="display: none;">
+      <div class="progress-container">
+        <div class="progress-stage" id="progress-stage">Processing...</div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="progress-detail" id="progress-detail"></div>
+      </div>
+    </div>
+
+    <!-- Results State -->
+    <div id="results-section" style="display: none;">
+      <div class="results-header">
+        <h2 id="results-meeting-id">Results</h2>
+        <div class="results-actions">
+          <button id="copy-btn" class="btn btn-ghost btn-sm" title="Copy to clipboard">Copy</button>
+          <button id="export-btn" class="btn btn-ghost btn-sm" title="Export as Markdown">Export</button>
+        </div>
+      </div>
+
+      <div id="results-summary" class="result-card">
+        <h3>Summary</h3>
+        <p id="summary-text"></p>
+      </div>
+
+      <div id="results-decisions" class="result-card" style="display: none;">
+        <h3>Key Decisions</h3>
+        <ul id="decisions-list"></ul>
+      </div>
+
+      <div id="results-tasks" class="result-card" style="display: none;">
+        <h3>Action Items</h3>
+        <ul id="tasks-list"></ul>
+      </div>
+
+      <div id="results-followups" class="result-card" style="display: none;">
+        <h3>Follow-ups</h3>
+        <ul id="followups-list"></ul>
+      </div>
+
+      <div id="results-participants" class="result-card" style="display: none;">
+        <h3>Participants</h3>
+        <p id="participants-text"></p>
+      </div>
+
+      <details class="transcript-details">
+        <summary>Full Transcript</summary>
+        <div id="transcript-content" class="transcript-content"></div>
+      </details>
+
+      <button id="back-btn" class="btn btn-ghost" style="margin-top: 12px;">Back to Recordings</button>
+    </div>
+
+    <!-- Past Meetings -->
+    <div id="history-section">
+      <h2 class="section-title">Recent Meetings</h2>
+      <div id="meetings-list" class="meetings-list">
+        <p class="empty-state">No recordings yet</p>
+      </div>
+    </div>
+
+    <!-- Setup Details Modal -->
+    <div id="setup-modal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <h2>Setup Status</h2>
+        <div id="setup-checks" class="setup-checks"></div>
+        <div class="setup-modal-actions">
+          <button id="setup-run-btn" class="btn btn-primary">Install Dependencies</button>
+          <button id="setup-close" class="btn btn-ghost">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="meetings_panel.js"></script>
+</body>
+</html>

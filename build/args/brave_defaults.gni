@@ -27,3 +27,6 @@ enable_pseudolocales = false
 
 # Our copy of signature_generator.py doesn't support --ignore_missing_cert:
 ignore_missing_widevine_signing_cert = false
+
+# Chakra browser does not use Brave Rewards (BAT token rewards system).
+enable_brave_rewards = false

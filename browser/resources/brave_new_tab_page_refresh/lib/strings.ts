@@ -16,6 +16,7 @@ import {
 declare global {
   interface Strings {
     BraveNewTabPageStrings: typeof BraveNewTabPageStrings
+    BraveNewsStrings: typeof BraveNewsStrings
     BraveRewardsStrings: typeof BraveRewardsStrings
     BraveOmniboxStrings: typeof BraveOmniboxStrings
   }

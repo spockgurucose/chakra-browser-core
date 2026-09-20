@@ -60,9 +60,11 @@ NTPBackgroundPrefs::~NTPBackgroundPrefs() = default;
 void NTPBackgroundPrefs::RegisterPref(
     user_prefs::PrefRegistrySyncable* registry) {
   base::Value::Dict dict;
-  dict.Set(kTypeKey, TypeToString(Type::kBrave));
+  // Chakra: Default to solid color background instead of Brave images
+  dict.Set(kTypeKey, TypeToString(Type::kColor));
   dict.Set(kRandomKey, false);
-  dict.Set(kSelectedValueKey, "");
+  // Chakra dark concrete color
+  dict.Set(kSelectedValueKey, "#1a1a1a");
   registry->RegisterDictionaryPref(kPrefName, std::move(dict));
 
   registry->RegisterListPref(kCustomImageListPrefName);

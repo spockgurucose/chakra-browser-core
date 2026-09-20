@@ -280,7 +280,7 @@ void AIChatUIPageHandler::OpenURL(const GURL& url) {
 }
 
 void AIChatUIPageHandler::OpenStorageSupportUrl() {
-  OpenURL(GURL(kLeoStorageSupportUrl));
+  OpenURL(GURL(kChakraStorageSupportUrl));
 }
 
 void AIChatUIPageHandler::GoPremium() {
@@ -290,7 +290,7 @@ void AIChatUIPageHandler::GoPremium() {
 }
 
 void AIChatUIPageHandler::RefreshPremiumSession() {
-  OpenURL(GURL(kLeoRefreshPremiumSessionUrl));
+  OpenURL(GURL(kChakraRefreshPremiumSessionUrl));
 }
 
 void AIChatUIPageHandler::ManagePremium() {
@@ -300,7 +300,7 @@ void AIChatUIPageHandler::ManagePremium() {
 }
 
 void AIChatUIPageHandler::OpenModelSupportUrl() {
-  OpenURL(GURL(kLeoModelSupportUrl));
+  OpenURL(GURL(kChakraModelSupportUrl));
 }
 
 void AIChatUIPageHandler::OnRequestArchive(

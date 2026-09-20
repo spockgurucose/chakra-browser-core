@@ -325,6 +325,7 @@ void BraveBrowserCommandController::InitBraveCommandState() {
 #endif
   UpdateCommandEnabled(IDC_TOGGLE_SHIELDS, true);
   UpdateCommandEnabled(IDC_TOGGLE_JAVASCRIPT, true);
+  UpdateCommandEnabled(IDC_TOGGLE_CHAKRA_PANEL, true);
 
   UpdateCommandEnabled(IDC_CLOSE_DUPLICATE_TABS,
                        brave::HasDuplicateTabs(&*browser_));
@@ -642,6 +643,10 @@ bool BraveBrowserCommandController::ExecuteBraveCommandWithDisposition(
       break;
     case IDC_TOGGLE_JAVASCRIPT:
       brave::ToggleJavascriptEnabled(&*browser_);
+      break;
+    case IDC_TOGGLE_CHAKRA_PANEL:
+      LOG(INFO) << "[CHAKRA DEBUG] Command controller received IDC_TOGGLE_CHAKRA_PANEL";
+      brave::ToggleChakraPanel(&*browser_);
       break;
     case IDC_SHOW_PLAYLIST_BUBBLE:
 #if BUILDFLAG(ENABLE_PLAYLIST_WEBUI)

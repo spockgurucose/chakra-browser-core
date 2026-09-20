@@ -359,6 +359,14 @@ source_set("ui") {
       "webui/chakra_panel/chakra_panel_ui.cc",
       "webui/chakra_panel/chakra_panel_ui.h",
 
+      # Meetings Panel WebUI (meeting transcription)
+      "webui/meetings_panel/meetings_panel_ui.cc",
+      "webui/meetings_panel/meetings_panel_ui.h",
+
+      # Knowledge Graph WebUI (chakra://kg and aliases)
+      "webui/chakra_kg/chakra_kg_ui.cc",
+      "webui/chakra_kg/chakra_kg_ui.h",
+
       "whats_new/pref_names.h",
       "whats_new/whats_new_util.cc",
       "whats_new/whats_new_util.h",
@@ -457,6 +465,12 @@ source_set("ui") {
 
       # Chakra Panel resources
       "//brave/browser/resources/chakra_panel:resources",
+
+      # Meetings Panel resources
+      "//brave/browser/resources/meetings_panel:resources",
+
+      # Knowledge Graph resources
+      "//brave/browser/resources/chakra_kg:resources",
     ]
 
     if (enable_request_otr) {
@@ -633,6 +647,10 @@ source_set("ui") {
       "views/side_panel/chakra/chakra_side_panel_coordinator.h",
       "views/side_panel/chakra/chakra_side_panel_web_view.cc",
       "views/side_panel/chakra/chakra_side_panel_web_view.h",
+
+      # Meetings side panel (meeting transcription)
+      "views/side_panel/meetings/meetings_side_panel_coordinator.cc",
+      "views/side_panel/meetings/meetings_side_panel_coordinator.h",
 
       "views/tabs/brave_browser_tab_strip_controller.cc",
       "views/tabs/brave_browser_tab_strip_controller.h",

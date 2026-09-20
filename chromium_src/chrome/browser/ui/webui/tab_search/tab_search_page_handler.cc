@@ -256,7 +256,7 @@ void TabSearchPageHandler::UndoFocusTabs(UndoFocusTabsCallback callback) {
 
 void TabSearchPageHandler::OpenLeoGoPremiumPage() {
   NavigateParams params(Profile::FromWebUI(web_ui_),
-                        GURL(ai_chat::kLeoGoPremiumUrl),
+                        GURL(ai_chat::kChakraGoPremiumUrl),
                         ui::PageTransition::PAGE_TRANSITION_LINK);
   params.disposition = WindowOpenDisposition::NEW_FOREGROUND_TAB;
   Navigate(&params);

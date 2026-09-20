@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Knowledge Graph — Chakra</title>
+  <script src="graphology.min.js"></script>
+  <script src="sigma.min.js"></script>
+  <style>
+    :root {
+      --bg: #1a1a1a; --surface: #2d2d2d; --elevated: #404040;
+      --border: rgba(82,82,82,0.5); --amber: #d4a574; --teal: #8ab4a8;
+      --text: #f5f2ed; --muted: #d4d0c8;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: -apple-system, system-ui, 'Segoe UI', sans-serif; font-size: 13px; }
+
+    .layout { height: 100%; display: flex; flex-direction: column; }
+
+    .toolbar {
+      height: 40px; min-height: 40px;
+      display: flex; align-items: center; gap: 8px;
+      padding: 0 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .search-input {
+      flex: 1; height: 26px; padding: 0 10px;
+      background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); font-size: 12px; border-radius: 5px; outline: none;
+    }
+    .search-input:focus { border-color: var(--amber); }
+    .search-input::placeholder { color: var(--muted); }
+
+    .stats { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+    #graph-container { flex: 1; position: relative; overflow: hidden; }
+
+    /* Tooltip */
+    .node-tooltip {
+      position: absolute; display: none;
+      background: var(--surface); border: 1px solid rgba(212,165,116,0.35);
+      border-radius: 8px; padding: 8px 12px; pointer-events: none;
+      font-size: 12px; color: var(--text); z-index: 10;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+      max-width: 220px; word-break: break-word; line-height: 1.5;
+    }
+    .node-tooltip.visible { display: block; }
+
+    /* Legend */
+    .legend {
+      position: absolute; bottom: 12px; left: 12px;
+      display: flex; flex-direction: column; gap: 5px;
+      background: rgba(26,26,26,0.85); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 12px; backdrop-filter: blur(6px);
+    }
+    .legend-row { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    .empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <div class="toolbar">
+      <input type="search" class="search-input" id="search" placeholder="Search nodes…">
+      <span class="stats" id="stats">Loading…</span>
+    </div>
+    <div id="graph-container">
+      <div class="empty" id="empty-msg"></div>
+      <div class="node-tooltip" id="tooltip"></div>
+      <div class="legend">
+        <div class="legend-row"><span class="legend-dot" style="background:#7ea8c4"></span>Domain</div>
+        <div class="legend-row"><span class="legend-dot" style="background:#d4a574"></span>Page</div>
+        <div class="legend-row"><span class="legend-dot" style="background:#8ab4a8"></span>Topic</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    const BRIDGE = 'http://localhost:9223';
+    let sigmaInst = null;
+    let fullGraph = null;
+
+    async function loadGraph() {
+      const emptyMsg = document.getElementById('empty-msg');
+      const stats    = document.getElementById('stats');
+      try {
+        const data = await fetch(`${BRIDGE}/api/graph-data?limit=300`).then(r => r.json());
+        if (!data || (!data.domains && !data.pages)) {
+          emptyMsg.textContent = 'No browsing data yet — visit some pages first.';
+          stats.textContent = '0 nodes';
+          return;
+        }
+        buildGraph(data);
+      } catch (e) {
+        emptyMsg.textContent = 'Bridge server not reachable — make sure Chakra is running.';
+        stats.textContent = '';
+      }
+    }
+
+    function buildGraph(data) {
+      const g = new graphology.Graph({ multi: false, type: 'undirected' });
+
+      const domains = data.domains || [];
+      const pages   = data.pages   || [];
+      const topics  = data.topics  || [];
+      const rels    = data.relations || [];
+
+      domains.forEach(d => {
+        const id = `d:${d.domain}`;
+        if (g.hasNode(id)) return;
+        g.addNode(id, {
+          label: d.domain.replace(/^www\./, ''),
+          size: Math.min(18, Math.max(6, Math.log2((d.visitCount || 1) + 1) * 3)),
+          color: '#7ea8c4', type: 'domain', raw: d,
+        });
+      });
+
+      pages.forEach(p => {
+        const id = `p:${p.url}`;
+        if (g.hasNode(id)) return;
+        const label = p.title || p.url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 40);
+        g.addNode(id, {
+          label, size: Math.min(10, Math.max(4, Math.log2((p.visitCount || 1) + 1) * 2)),
+          color: '#d4a574', type: 'page', raw: p,
+        });
+        try {
+          const dom = new URL(p.url).hostname;
+          const domId = `d:${dom}`;
+          if (g.hasNode(domId) && !g.hasEdge(id, domId)) {
+            g.addEdge(id, domId, { color: 'rgba(212,165,116,0.15)', size: 0.8 });
+          }
+        } catch {}
+      });
+
+      topics.slice(0, 60).forEach(t => {
+        const id = `t:${t.name || t}`;
+        if (g.hasNode(id)) return;
+        g.addNode(id, {
+          label: t.name || t,
+          size: Math.min(12, Math.max(4, (t.count || 1) * 1.5)),
+          color: '#8ab4a8', type: 'topic', raw: t,
+        });
+      });
+
+      rels.forEach(r => {
+        try {
+          const src = r.fromId, tgt = r.toId;
+          if (!src || !tgt || !g.hasNode(src) || !g.hasNode(tgt)) return;
+          if (!g.hasEdge(src, tgt)) g.addEdge(src, tgt, { color: 'rgba(255,255,255,0.06)', size: 0.6 });
+        } catch {}
+      });
+
+      // Spread nodes in a circle for initial layout
+      const nodeIds = g.nodes();
+      const total = nodeIds.length;
+      nodeIds.forEach((id, i) => {
+        const angle = (2 * Math.PI * i) / total;
+        const r = 400 + Math.random() * 200;
+        g.setNodeAttribute(id, 'x', Math.cos(angle) * r);
+        g.setNodeAttribute(id, 'y', Math.sin(angle) * r);
+      });
+
+      const container = document.getElementById('graph-container');
+      document.getElementById('empty-msg').textContent = '';
+
+      if (sigmaInst) { sigmaInst.kill(); sigmaInst = null; }
+
+      sigmaInst = new Sigma(g, container, {
+        defaultNodeType: 'circle',
+        renderLabels: true,
+        labelFont: '-apple-system, system-ui, sans-serif',
+        labelSize: 10,
+        labelColor: { attribute: 'color' },
+        defaultEdgeType: 'line',
+        hideEdgesOnMove: true,
+        renderEdgeLabels: false,
+        minCameraRatio: 0.05,
+        maxCameraRatio: 8,
+      });
+
+      fullGraph = g;
+      document.getElementById('stats').textContent =
+        `${domains.length}d · ${pages.length}p · ${topics.slice(0, 60).length}t`;
+
+      const tooltip = document.getElementById('tooltip');
+      sigmaInst.on('enterNode', ({ node }) => {
+        const attr = g.getNodeAttributes(node);
+        tooltip.className = 'node-tooltip visible';
+        tooltip.innerHTML = `<strong>${attr.label}</strong><br><span style="color:var(--muted)">${attr.type}</span>`;
+      });
+      sigmaInst.on('leaveNode', () => { tooltip.className = 'node-tooltip'; });
+      sigmaInst.on('moveBody', e => {
+        tooltip.style.left = `${e.event.clientX + 12}px`;
+        tooltip.style.top  = `${e.event.clientY - 8}px`;
+      });
+    }
+
+    document.getElementById('search').addEventListener('input', e => {
+      if (!fullGraph || !sigmaInst) return;
+      const q = e.target.value.toLowerCase().trim();
+      fullGraph.forEachNode((id, attr) => {
+        fullGraph.setNodeAttribute(id, 'hidden', !(!q || attr.label.toLowerCase().includes(q)));
+      });
+      sigmaInst.refresh();
+    });
+
+    loadGraph();
+  })();
+  </script>
+</body>
+</html>

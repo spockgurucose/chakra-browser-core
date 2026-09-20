@@ -29,35 +29,35 @@ constexpr net::NetworkTrafficAnnotationTag kOllamaConnectionAnnotation =
     net::DefineNetworkTrafficAnnotation("brave_leo_assistant_ollama_connection",
                                         R"(
         semantics {
-          sender: "Brave Leo Assistant"
+          sender: "Chakra AI Assistant"
           description:
             "Check if Ollama is running on localhost to enable fetching."
           trigger:
-            "User accesses Leo Assistant settings with Ollama fetching."
+            "User accesses Chakra AI settings with Ollama fetching."
           data:
             "HTTP request to localhost:11434 to check Ollama availability."
           destination: LOCAL
         }
         policy {
           cookies_allowed: NO
-          setting: "This feature can be controlled in Leo Assistant settings."
+          setting: "This feature can be controlled in Chakra AI settings."
         })");
 
 constexpr net::NetworkTrafficAnnotationTag kOllamaModelsAnnotation =
     net::DefineNetworkTrafficAnnotation("brave_leo_assistant_ollama_models", R"(
         semantics {
-          sender: "Brave Leo Assistant"
+          sender: "Chakra AI Assistant"
           description:
             "Fetch available models from local Ollama instance for chat."
           trigger:
-            "User enables Ollama fetching in Leo Assistant settings."
+            "User enables Ollama fetching in Chakra AI settings."
           data:
             "HTTP request to localhost:11434/api/tags for models."
           destination: LOCAL
         }
         policy {
           cookies_allowed: NO
-          setting: "This feature can be disabled in Leo Assistant settings."
+          setting: "This feature can be disabled in Chakra AI settings."
         })");
 
 constexpr net::NetworkTrafficAnnotationTag kOllamaModelDetailsAnnotation =
@@ -65,18 +65,18 @@ constexpr net::NetworkTrafficAnnotationTag kOllamaModelDetailsAnnotation =
         "brave_leo_assistant_ollama_model_details",
         R"(
         semantics {
-          sender: "Brave Leo Assistant"
+          sender: "Chakra AI Assistant"
           description:
             "Fetch detailed information for a specific Ollama model."
           trigger:
-            "User enables Ollama fetching in Leo Assistant settings."
+            "User enables Ollama fetching in Chakra AI settings."
           data:
             "HTTP POST request to localhost:11434/api/show with model name."
           destination: LOCAL
         }
         policy {
           cookies_allowed: NO
-          setting: "This feature can be disabled in Leo Assistant settings."
+          setting: "This feature can be disabled in Chakra AI settings."
         })");
 
 // Max download sizes for Ollama API responses

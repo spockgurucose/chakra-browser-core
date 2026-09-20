@@ -404,6 +404,12 @@
         <message name="IDS_SIDEBAR_CHAT_SUMMARIZER_ITEM_TITLE" desc="Title for chat summarizer item in sidebar">
           Chat Summarizer
         </message>
+        <message name="IDS_SIDEBAR_CHAKRA_ITEM_TITLE" desc="Title for Chakra (Claude AI assistant) item in sidebar">
+          Chakra
+        </message>
+        <message name="IDS_SIDEBAR_MEETINGS_ITEM_TITLE" desc="Title for Meetings (transcription) item in sidebar">
+          Ambient Intelligence
+        </message>
       </if>
 
       <!-- WebUI private tab resources -->

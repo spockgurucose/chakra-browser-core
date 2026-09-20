@@ -11,7 +11,10 @@
 #include "base/functional/callback_helpers.h"
 #include "brave/browser/brave_ads/ads_service_factory.h"
 #include "brave/components/brave_ads/core/browser/service/ads_service.h"
+#include "brave/components/brave_rewards/core/buildflags/buildflags.h"
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
 #include "brave/components/brave_rewards/core/pref_names.h"
+#endif
 #include "chrome/browser/profiles/profile.h"
 #include "components/prefs/pref_service.h"
 
@@ -23,12 +26,14 @@ BraveClearBrowsingDataHandler::BraveClearBrowsingDataHandler(
     : ClearBrowsingDataHandler(webui, profile), profile_(profile) {
   CHECK(profile_);
 
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
   pref_change_registrar_.Init(profile_->GetPrefs());
   pref_change_registrar_.Add(
       brave_rewards::prefs::kEnabled,
       base::BindRepeating(
           &BraveClearBrowsingDataHandler::OnRewardsEnabledPreferenceChanged,
           base::Unretained(this)));
+#endif
 }
 
 BraveClearBrowsingDataHandler::~BraveClearBrowsingDataHandler() = default;
@@ -52,8 +57,12 @@ void BraveClearBrowsingDataHandler::HandleGetBraveRewardsEnabled(
     const base::Value::List& args) {
   CHECK_EQ(args.size(), 1U);
 
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
   const bool rewards_enabled =
       profile_->GetPrefs()->GetBoolean(brave_rewards::prefs::kEnabled);
+#else
+  const bool rewards_enabled = false;
+#endif
 
   AllowJavascript();
   ResolveJavascriptCallback(args[0], rewards_enabled);
@@ -67,6 +76,7 @@ void BraveClearBrowsingDataHandler::HandleClearBraveAdsData(
   }
 }
 
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
 void BraveClearBrowsingDataHandler::OnRewardsEnabledPreferenceChanged() {
   if (!IsJavascriptAllowed()) {
     return;
@@ -77,5 +87,6 @@ void BraveClearBrowsingDataHandler::OnRewardsEnabledPreferenceChanged() {
   FireWebUIListener("brave-rewards-enabled-changed",
                     base::Value(rewards_enabled));
 }
+#endif
 
 }  // namespace settings

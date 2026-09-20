@@ -24,9 +24,11 @@
 #define BRAVE_CHROME_WEBUI_CONTROLLER_FACTORY \
   return BraveWebUIControllerFactory::GetInstance();
 
-// Chakra Terminal needs to make network requests for CDN resources (xterm.js)
-#define BRAVE_IS_WEBUI_ALLOWED_TO_MAKE_NETWORK_REQUESTS \
-  if (origin.host() == kChakraTerminalHost) return true;
+// Chakra needs to make network requests for local servers and CDN resources
+#define BRAVE_IS_WEBUI_ALLOWED_TO_MAKE_NETWORK_REQUESTS      \
+  if (origin.host() == kChakraTerminalHost) return true;     \
+  if (origin.host() == kChakraPanelHost) return true;        \
+  if (origin.host() == kMeetingsPanelHost) return true;
 
 #include <chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc>
 

@@ -7,6 +7,7 @@
 #define BRAVE_BROWSER_UI_WEBUI_SETTINGS_BRAVE_CLEAR_BROWSING_DATA_HANDLER_H_
 
 #include "base/values.h"
+#include "brave/components/brave_rewards/core/buildflags/buildflags.h"
 #include "chrome/browser/ui/webui/settings/settings_clear_browsing_data_handler.h"
 #include "components/prefs/pref_change_registrar.h"
 
@@ -30,7 +31,9 @@ class BraveClearBrowsingDataHandler : public ClearBrowsingDataHandler {
 
   void HandleClearBraveAdsData(const base::Value::List& args);
 
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
   void OnRewardsEnabledPreferenceChanged();
+#endif
 
   raw_ptr<Profile> profile_ = nullptr;
 

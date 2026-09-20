@@ -29,26 +29,23 @@ inline constexpr auto kPrintPreviewRetrievalHosts =
         "watermark.silverchair.com",
     });
 
-inline constexpr char kLeoModelSupportUrl[] =
-    "https://support.brave.app/hc/en-us/articles/26727364100493-"
-    "What-are-the-differences-between-Leo-s-AI-Models";
+inline constexpr char kChakraModelSupportUrl[] =
+    "https://docs.chakra.dev/ai/models";
 
-inline constexpr char kLeoGoPremiumUrl[] =
-    "https://account.brave.com/account/?intent=checkout&product=leo";
+inline constexpr char kChakraGoPremiumUrl[] =
+    "https://chakra.dev/account/?intent=checkout&product=chakra-ai";
 
-inline constexpr char kLeoRefreshPremiumSessionUrl[] =
-    "https://account.brave.com/?intent=recover&product=leo";
+inline constexpr char kChakraRefreshPremiumSessionUrl[] =
+    "https://chakra.dev/account/?intent=recover&product=chakra-ai";
 
-inline constexpr char kLeoStorageSupportUrl[] =
-    "https://support.brave.app/hc/en-us/articles/"
-    "32663367857549-How-do-I-use-Chat-History-in-Brave-Leo";
+inline constexpr char kChakraStorageSupportUrl[] =
+    "https://docs.chakra.dev/ai/chat-history";
 
-inline constexpr char kLeoBraveSearchSupportUrl[] =
-    "https://support.brave.app/hc/en-us/articles/"
-    "27586048343309-How-does-Leo-get-current-information";
+inline constexpr char kChakraSearchSupportUrl[] =
+    "https://docs.chakra.dev/ai/search-integration";
 
-inline constexpr char kBraveAIChatCustomizationSubPage[] =
-    "leo-ai/customization";
+inline constexpr char kChakraAIChatCustomizationSubPage[] =
+    "chakra-ai/customization";
 
 // Upon registering a custom model, users have the ability to explicitly
 // provide a context size (in tokens). When present, we'll use this value to

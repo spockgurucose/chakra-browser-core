@@ -137,6 +137,8 @@ bool IsWebPanelFeatureEnabled() {
 }
 
 SidePanelEntryId SidePanelIdFromSideBarItemType(BuiltInItemType type) {
+  LOG(INFO) << "[CHAKRA DEBUG] SidePanelIdFromSideBarItemType called with type: "
+            << static_cast<int>(type);
   switch (type) {
     case BuiltInItemType::kReadingList:
       return SidePanelEntryId::kReadingList;
@@ -148,6 +150,11 @@ SidePanelEntryId SidePanelIdFromSideBarItemType(BuiltInItemType type) {
     case BuiltInItemType::kChatUI:
       return SidePanelEntryId::kChatUI;
 #endif
+    case BuiltInItemType::kChakra:
+      LOG(INFO) << "[CHAKRA DEBUG] Returning SidePanelEntryId::kChakra";
+      return SidePanelEntryId::kChakra;
+    case BuiltInItemType::kMeetings:
+      return SidePanelEntryId::kMeetings;
     case BuiltInItemType::kWallet:
       [[fallthrough]];
 #if BUILDFLAG(ENABLE_BRAVE_TALK)
@@ -177,6 +184,10 @@ std::optional<BuiltInItemType> BuiltInItemTypeFromSidePanelId(
     case SidePanelEntryId::kChatUI:
       return BuiltInItemType::kChatUI;
 #endif
+    case SidePanelEntryId::kChakra:
+      return BuiltInItemType::kChakra;
+    case SidePanelEntryId::kMeetings:
+      return BuiltInItemType::kMeetings;
     default:
       break;
   }
@@ -227,6 +238,12 @@ void SetLastUsedSidePanel(PrefService* prefs,
         type = BuiltInItemType::kChatUI;
         break;
 #endif
+      case SidePanelEntryId::kChakra:
+        type = BuiltInItemType::kChakra;
+        break;
+      case SidePanelEntryId::kMeetings:
+        type = BuiltInItemType::kMeetings;
+        break;
       default:
         break;
     }

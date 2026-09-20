@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<grit latest_public_release="0" current_release="1">
+  <outputs>
+    <output filename="grit/chakra_kg_resources.h" type="rc_header">
+      <emit emit_type="prepend"/>
+    </output>
+    <output filename="grit/chakra_kg_resources_map.cc" type="resource_file_map_source"/>
+    <output filename="grit/chakra_kg_resources_map.h" type="resource_map_header"/>
+    <output filename="chakra_kg_resources.pak" type="data_package"/>
+  </outputs>
+  <release seq="1">
+    <includes>
+      <include name="IDR_CHAKRA_KG_HTML" file="chakra_kg.html" type="BINDATA"/>
+      <include name="IDR_CHAKRA_KG_GRAPHOLOGY_JS" file="graphology.min.js" type="BINDATA"/>
+      <include name="IDR_CHAKRA_KG_SIGMA_JS" file="sigma.min.js" type="BINDATA"/>
+    </includes>
+  </release>
+</grit>

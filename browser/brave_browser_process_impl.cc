@@ -69,6 +69,8 @@
 #include "brave/browser/ai_chat/ai_chat_agent_profile_manager.h"
 #endif
 
+#include "brave/browser/chakra/chakra_server_manager.h"
+
 #if BUILDFLAG(ENABLE_TOR)
 #include "brave/components/tor/brave_tor_client_updater.h"
 #include "brave/components/tor/brave_tor_pluggable_transport_updater.h"
@@ -197,6 +199,10 @@ void BraveBrowserProcessImpl::Init() {
   // Lazy initialization of AdBlockOnlyModePolicyManager
   brave_policy::AdBlockOnlyModePolicyManager::GetInstance()->Init(
       local_state());
+
+  // Initialize Chakra server manager and start backend servers
+  chakra_server_manager_ = std::make_unique<chakra::ChakraServerManager>();
+  chakra_server_manager_->StartServers();
 }
 
 void BraveBrowserProcessImpl::PreMainMessageLoopRun() {
@@ -211,6 +217,12 @@ void BraveBrowserProcessImpl::PreMainMessageLoopRun() {
 
 #if !BUILDFLAG(IS_ANDROID)
 void BraveBrowserProcessImpl::StartTearDown() {
+  // Stop Chakra servers before other teardown
+  if (chakra_server_manager_) {
+    chakra_server_manager_->StopServers();
+    chakra_server_manager_.reset();
+  }
+
   brave_stats_helper_.reset();
   brave_stats_updater_.reset();
   brave_referrals_service_.reset();

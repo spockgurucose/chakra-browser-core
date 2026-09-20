@@ -4,5 +4,9 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 declare_args() {
+  # Set to false to disable Brave Rewards entirely.
+  # Chakra browser disables this in brave_defaults.gni.
+  enable_brave_rewards = true
+
   enable_gemini_wallet = is_mac || is_linux || is_win || is_android
 }

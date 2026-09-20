@@ -1,0 +1,36 @@
+// Copyright (c) 2024 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at http://mozilla.org/MPL/2.0/.
+
+// Microphone icon for Meetings panel
+
+CANVAS_DIMENSIONS, 24,
+
+// Microphone body (rounded rectangle)
+MOVE_TO, 12, 2,
+R_CUBIC_TO, -2.21, 0, -4, 1.79, -4, 4,
+R_LINE_TO, 0, 5,
+R_CUBIC_TO, 0, 2.21, 1.79, 4, 4, 4,
+R_CUBIC_TO, 2.21, 0, 4, -1.79, 4, -4,
+R_LINE_TO, 0, -5,
+CUBIC_TO, 16, 3.79, 14.21, 2, 12, 2,
+CLOSE,
+NEW_PATH,
+
+// Outer arc (listening arc)
+MOVE_TO, 19, 11,
+R_CUBIC_TO, 0, 3.87, -3.13, 7, -7, 7,
+R_CUBIC_TO, -3.87, 0, -7, -3.13, -7, -7,
+R_LINE_TO, -2, 0,
+R_CUBIC_TO, 0, 4.72, 3.51, 8.63, 8, 8.94,
+R_LINE_TO, 0, 2.06,
+R_LINE_TO, -3, 0,
+R_LINE_TO, 0, 2,
+R_LINE_TO, 8, 0,
+R_LINE_TO, 0, -2,
+R_LINE_TO, -3, 0,
+R_LINE_TO, 0, -2.06,
+CUBIC_TO, 17.49, 19.63, 21, 15.72, 21, 11,
+LINE_TO, 19, 11,
+CLOSE

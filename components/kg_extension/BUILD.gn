@@ -1,0 +1,20 @@
+# Copyright (c) 2024 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//brave/resources/brave_grit.gni")
+import("//extensions/buildflags/buildflags.gni")
+
+assert(enable_extensions)
+
+brave_grit("resources") {
+  source = "extension/resources.grd"
+
+  outputs = [
+    "grit/kg_extension.h",
+    "grit/kg_extension_resources_map.cc",
+    "grit/kg_extension_resources_map.h",
+    "kg_extension_resources.pak",
+  ]
+}

@@ -242,4 +242,7 @@ interface NewTabPageHandler {
   // Records VPN widget usage metrics.
   ReportVPNWidgetUsage() => ();
 
+  // Opens the Chakra side panel.
+  OpenChakraSidePanel() => ();
+
 };

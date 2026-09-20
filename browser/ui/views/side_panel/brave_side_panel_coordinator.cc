@@ -23,6 +23,7 @@
 #include "brave/grit/brave_generated_resources.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/views/side_panel/side_panel_entry.h"
+#include "chrome/browser/ui/views/side_panel/side_panel_entry_id.h"
 
 namespace {
 
@@ -43,10 +44,25 @@ void BraveSidePanelCoordinator::Show(
     const UniqueKey& entry,
     std::optional<SidePanelUtil::SidePanelOpenTrigger> open_trigger,
     bool suppress_animations) {
+  const std::string entry_id_str = SidePanelEntryIdToString(entry.key.id());
+  LOG(INFO) << "[CHAKRA DEBUG] BraveSidePanelCoordinator::Show called for entry: " << entry_id_str
+            << ", tab_handle: " << (entry.tab_handle.has_value() ? "yes" : "no");
+
   sidebar::SetLastUsedSidePanel(browser_view_->GetProfile()->GetPrefs(),
                                 entry.key.id());
 
+  // Check if entry exists in registry
+  auto* entry_ptr = GetEntryForUniqueKey(entry);
+  if (!entry_ptr) {
+    LOG(ERROR) << "[CHAKRA DEBUG] BraveSidePanelCoordinator::Show - entry NOT FOUND in registry!";
+  } else {
+    LOG(INFO) << "[CHAKRA DEBUG] BraveSidePanelCoordinator::Show - entry found, type: "
+              << static_cast<int>(entry_ptr->type());
+  }
+
+  LOG(INFO) << "[CHAKRA DEBUG] BraveSidePanelCoordinator::Show - calling SidePanelCoordinator::Show";
   SidePanelCoordinator::Show(entry, open_trigger, suppress_animations);
+  LOG(INFO) << "[CHAKRA DEBUG] BraveSidePanelCoordinator::Show - completed";
 }
 
 void BraveSidePanelCoordinator::OnTabStripModelChanged(
@@ -151,22 +167,27 @@ void BraveSidePanelCoordinator::PopulateSidePanel(
     SidePanelEntry* entry,
     std::optional<std::unique_ptr<views::View>> content_view) {
   CHECK(entry);
+  const std::string entry_id = SidePanelEntryIdToString(entry->key().id());
+  LOG(INFO) << "[CHAKRA DEBUG] PopulateSidePanel called for entry: " << entry_id;
+
   actions::ActionItem* const action_item =
       SidePanelUtil::GetActionItem(browser_view_->browser(), entry->key());
   if (!action_item) {
-    const std::string entry_id = SidePanelEntryIdToString(entry->key().id());
-    LOG(ERROR) << __func__ << " no side panel action item for " << entry_id;
+    LOG(ERROR) << "[CHAKRA DEBUG] PopulateSidePanel - no side panel action item for " << entry_id << " - RETURNING EARLY";
     SCOPED_CRASH_KEY_STRING64("SidePanel", "entry_id", entry_id);
     base::debug::DumpWithoutCrashing();
     return;
   }
 
+  LOG(INFO) << "[CHAKRA DEBUG] PopulateSidePanel - action_item found, calling WillShowSidePanel";
   // Notify to give opportunity to observe another panel entries from
   // global or active tab's contextual registry.
   GetBraveBrowserView()->sidebar_container_view()->WillShowSidePanel();
+  LOG(INFO) << "[CHAKRA DEBUG] PopulateSidePanel - calling SidePanelCoordinator::PopulateSidePanel";
   SidePanelCoordinator::PopulateSidePanel(supress_animations, unique_key,
                                           std::move(open_trigger), entry,
                                           std::move(content_view));
+  LOG(INFO) << "[CHAKRA DEBUG] PopulateSidePanel - completed";
 }
 
 BraveBrowserView* BraveSidePanelCoordinator::GetBraveBrowserView() {

@@ -5,8 +5,11 @@
 
 #include "brave/browser/ui/webui/navigation_bar_data_provider.h"
 
-#include "brave/browser/brave_rewards/rewards_util.h"
+#include "brave/components/brave_rewards/core/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
+#include "brave/browser/brave_rewards/rewards_util.h"
+#endif
 #include "brave/grit/brave_generated_resources.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/grit/generated_resources.h"
@@ -30,10 +33,14 @@ void NavigationBarDataProvider::Initialize(content::WebUIDataSource* source,
                              IDS_BRAVE_UI_BRAVE_REWARDS_TOOLBAR);
   source->AddLocalizedString("brToolbarWalletsTitle", IDS_WALLETS_TITLE);
 
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
   source->AddBoolean(
       "brToolbarShowRewardsButton",
       brave_rewards::IsSupportedForProfile(
           profile, brave_rewards::IsSupportedOptions::kSkipRegionCheck));
+#else
+  source->AddBoolean("brToolbarShowRewardsButton", false);
+#endif
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
   source->AddBoolean("isBraveWalletAllowed",
                      brave_wallet::IsAllowedForContext(profile));

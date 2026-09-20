@@ -157,8 +157,7 @@ void NewTabPageInitializer::AddLoadTimeValues() {
       GetSearchDefaultHost(
           RegionalCapabilitiesServiceFactory::GetForProfile(profile)));
 
-  source_->AddBoolean("rewardsFeatureEnabled",
-                      brave_rewards::IsSupportedForProfile(profile));
+  source_->AddBoolean("rewardsFeatureEnabled", false);
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
   bool vpn_feature_enabled = brave_vpn::IsBraveVPNEnabled(prefs);

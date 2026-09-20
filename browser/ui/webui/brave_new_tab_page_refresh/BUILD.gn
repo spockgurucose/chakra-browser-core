@@ -48,6 +48,8 @@ source_set("brave_new_tab_page_refresh") {
     ":mojom",
     "//brave/browser:browser_process",
     "//brave/browser/brave_ads",
+    "//brave/browser/ui/sidebar",
+    "//brave/components/sidebar/browser",
     "//brave/browser/brave_rewards",
     "//brave/browser/brave_rewards:util",
     "//brave/browser/misc_metrics",

@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "Chakra Radial Hub",
+  "version": "1.0.0",
+  "description": "Radial hub overlay and knowledge graph for Chakra Browser",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA10/18F2MoSpcAwWBxervQuiTuUHZmIIXjqjLn0k+QCOBvPtyEDLYu9B8z1n3uxrbecZJd8LrzZSap1z8dGGPnpMsPRBT7TK3Vrd2GFpemZcfOHru7Tr9TKbZZqucdk/ea6K5mNquEMEehWUlVNyZ2Uip8TGTnnV3Cx7rfGDa3y1E1MAqbwLmW9R/ltNyCUkQ9p2DsZovKQC16jgVDewanuuovtEYEJCN9nEOuJgMMa5kkMM+sJ6QT2Ap60XvyiqwkLL20vgL6qob7bmwGbJv3gA1zq1stSUFWGFifQANJC9zJQwUj4DkzCPdbKjAJhVnh3ETuOYS4Mld00MBUnsTEQIDAQAB",
+  "permissions": [
+    "tabs",
+    "activeTab",
+    "storage",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "service-worker-loader.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "js": [
+        "assets/content-script.ts-Hs-k4bgr.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "js": [
+        "ui-overlay.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "resources": [
+        "assets/*",
+        "ui-overlay.js"
+      ],
+      "use_dynamic_url": false
+    }
+  ]
+}

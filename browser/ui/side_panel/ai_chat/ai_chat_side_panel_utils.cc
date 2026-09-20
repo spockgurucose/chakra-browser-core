@@ -27,12 +27,10 @@ void ClosePanel(content::WebContents* web_contents) {
 #endif
 
 bool ShouldSidePanelBeGlobal(Profile* profile) {
-#if BUILDFLAG(ENABLE_AI_CHAT)
-  return profile->IsAIChatAgent() ||
-         ai_chat::features::IsAIChatGlobalSidePanelEverywhereEnabled();
-#else
-  return false;
-#endif
+  // Chakra Browser: Always use global side panel to avoid duplicate entries.
+  // When true, only the global registration path in side_panel_util.cc executes,
+  // and the tab-specific registration in brave_side_panel_utils.cc is skipped.
+  return true;
 }
 
 }  // namespace ai_chat

@@ -14,7 +14,9 @@
 #include "brave/browser/ui/webui/brave_new_tab_page_refresh/background_facade.h"
 #include "brave/browser/ui/webui/brave_new_tab_page_refresh/custom_image_chooser.h"
 #include "brave/browser/ui/webui/brave_new_tab_page_refresh/top_sites_facade.h"
+#include "brave/browser/ui/sidebar/sidebar_controller.h"
 #include "brave/browser/ui/webui/brave_new_tab_page_refresh/vpn_facade.h"
+#include "brave/components/sidebar/browser/sidebar_item.h"
 #include "brave/components/brave_perf_predictor/common/pref_names.h"
 #include "brave/components/brave_search_conversion/pref_names.h"
 #include "brave/components/brave_talk/buildflags/buildflags.h"
@@ -506,6 +508,20 @@ void NewTabPageHandler::OpenVPNAccountPage(
 void NewTabPageHandler::ReportVPNWidgetUsage(
     ReportVPNWidgetUsageCallback callback) {
   vpn_facade_->RecordWidgetUsage();
+  std::move(callback).Run();
+}
+
+void NewTabPageHandler::OpenChakraSidePanel(
+    OpenChakraSidePanelCallback callback) {
+  if (auto* tab = tabs::TabInterface::MaybeGetFromContents(
+          base::to_address(web_contents_))) {
+    auto* sidebar_controller =
+        tab->GetBrowserWindowInterface()->GetFeatures().sidebar_controller();
+    if (sidebar_controller) {
+      sidebar_controller->ActivatePanelItem(
+          sidebar::SidebarItem::BuiltInItemType::kChakra);
+    }
+  }
   std::move(callback).Run();
 }
 

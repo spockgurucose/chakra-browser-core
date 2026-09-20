@@ -263,7 +263,7 @@ void AIChatUIPageHandler::OpenAIChatSettings() {
 void AIChatUIPageHandler::OpenMemorySettings() {
 #if !BUILDFLAG(IS_ANDROID)
   chrome::ShowSettingsSubPageForProfile(
-      profile_, ai_chat::kBraveAIChatCustomizationSubPage);
+      profile_, ai_chat::kChakraAIChatCustomizationSubPage);
 #else
   NOTIMPLEMENTED();
 #endif
@@ -311,19 +311,19 @@ void AIChatUIPageHandler::OpenURL(const GURL& url) {
 }
 
 void AIChatUIPageHandler::OpenStorageSupportUrl() {
-  OpenURL(GURL(kLeoStorageSupportUrl));
+  OpenURL(GURL(kChakraStorageSupportUrl));
 }
 
 void AIChatUIPageHandler::GoPremium() {
 #if !BUILDFLAG(IS_ANDROID)
-  OpenURL(GURL(kLeoGoPremiumUrl));
+  OpenURL(GURL(kChakraGoPremiumUrl));
 #else
   ai_chat::GoPremium(owner_web_contents_.get());
 #endif
 }
 
 void AIChatUIPageHandler::RefreshPremiumSession() {
-  OpenURL(GURL(kLeoRefreshPremiumSessionUrl));
+  OpenURL(GURL(kChakraRefreshPremiumSessionUrl));
 }
 
 void AIChatUIPageHandler::ManagePremium() {
@@ -335,7 +335,7 @@ void AIChatUIPageHandler::ManagePremium() {
 }
 
 void AIChatUIPageHandler::OpenModelSupportUrl() {
-  OpenURL(GURL(kLeoModelSupportUrl));
+  OpenURL(GURL(kChakraModelSupportUrl));
 }
 
 void AIChatUIPageHandler::ChatContextObserver::WebContentsDestroyed() {

@@ -103,6 +103,7 @@ class SidebarContainerView : public sidebar::Sidebar,
   gfx::Size CalculatePreferredSize(
       const views::SizeBounds& available_size) const override;
   void OnThemeChanged() override;
+  void OnEvent(ui::Event* event) override;
   void OnMouseEntered(const ui::MouseEvent& event) override;
   void OnMouseExited(const ui::MouseEvent& event) override;
 

@@ -347,7 +347,10 @@
     Toggle live captions
   </message>
   <message name="IDS_IDC_TOGGLE_AI_CHAT">
-    Toggle Leo AI
+    Toggle Chakra AI
+  </message>
+  <message name="IDS_IDC_TOGGLE_CHAKRA_PANEL">
+    Toggle Chakra Panel
   </message>
   <message name="IDS_IDC_SHOW_BRAVE_WALLET_PANEL">
     Show Brave Wallet panel

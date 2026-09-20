@@ -3,20 +3,28 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { color, effect, font } from '@brave/leo/tokens/css/variables'
+import { effect, font } from '@brave/leo/tokens/css/variables'
 import { scoped } from '$web-common/scoped_css'
 
 export const narrowBreakpoint = '900px'
-export const threeColumnBreakpoint = '1275px'
 export const horizontalContentPadding = 24
 
 const topControlsNarrowBreakpoint = '1075px'
-const topControlsWideBreakpoint = threeColumnBreakpoint
 
 export const style = scoped.css`
   & {
-    --search-transition-duration: 120ms;
     --top-controls-text-shadow: rgba(0, 0, 0, 0.33) 0 1px 2px;
+
+    /* Tadao Ando Design System */
+    --color-concrete-deep: #1a1a1a;
+    --color-concrete: #2d2d2d;
+    --color-concrete-medium: #404040;
+    --color-warm-white: #f5f2ed;
+    --color-cream: #e8e4dc;
+    --color-amber: #d4a574;
+
+    background: var(--color-concrete-deep);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
 
   @keyframes background-scroll-fade {
@@ -54,12 +62,12 @@ export const style = scoped.css`
 
     padding: 8px;
     border-radius: 50%;
-    color: #fff;
-    opacity: .9;
+    color: var(--color-warm-white, #f5f2ed);
+    opacity: 1;
     filter: drop-shadow(var(--top-controls-text-shadow));
 
     &:hover {
-      background: rgba(255, 255, 255, .3);
+      background: var(--color-concrete, #2d2d2d);
       box-shadow: ${effect.elevation['01']};
       cursor: pointer;
     }
@@ -82,15 +90,10 @@ export const style = scoped.css`
     font-weight: 500;
     line-height: 100%;
     text-shadow: var(--top-controls-text-shadow);
+    letter-spacing: -0.02em;
 
-    color: #fff;
-    opacity: .9;
-
-    .ntp-top-sites-wide & {
-      @container (width < ${topControlsWideBreakpoint}) {
-        font-size: 16px;
-      }
-    }
+    color: var(--color-warm-white, #f5f2ed);
+    opacity: 1;
 
     @container (width < ${topControlsNarrowBreakpoint}) {
       margin: 12px;
@@ -126,19 +129,6 @@ export const style = scoped.css`
     min-height: 100vh;
     gap: 16px;
     padding: 16px ${horizontalContentPadding}px;
-
-    > * {
-      transition:
-        opacity var(--search-transition-duration),
-        transform var(--search-transition-duration),
-        visibility var(--search-transition-duration) allow-discrete;
-
-      .search-box-expanded & {
-        opacity: 0;
-        transform: scale(0.9);
-        visibility: hidden;
-      }
-    }
   }
 
   .topsites-container {
@@ -148,105 +138,25 @@ export const style = scoped.css`
     gap: 16px;
   }
 
-  .searchbox-container {
+  .chakra-input-container {
     align-self: stretch;
-
-    .search-box-expanded & {
-      opacity: 1;
-      transform: none;
-      visibility: visible;
-    }
-  }
-
-  .spacer {
-    flex: 1 1 auto;
-    align-self: stretch;
-
     display: flex;
-    align-items: stretch;
     justify-content: center;
-
-    @container (width > ${narrowBreakpoint}) {
-      min-height: 200px;
-    }
+    padding: 8px 0;
   }
 
-  .caption-container {
-    @container (width > ${narrowBreakpoint}) {
-      position: absolute;
-      position-anchor: --ntp-widget-container;
-      inset-block-end: anchor(end);
-      inset-inline-end: anchor(start);
-      inset-inline-start: 0;
-      margin-inline-start: 16px;
-      margin-inline-end: 16px;
-
-      min-width: fit-content;
-      min-height: 30px;
-
-      position-try-fallbacks: --try-captions-above;
-    }
-  }
-
-  @position-try --try-captions-above {
-    inset-block-end: anchor(start);
-    inset-inline-start: anchor(start);
-    inset-inline-end: unset;
-    margin-block-end: 16px;
-    margin-inline-start: 0;
-    margin-inline-end: 0;
-  }
-
-  .widget-container {
-    --widget-height: 128px;
-    --widget-min-width: 380px;
-    --widget-max-width: 512px;
-    --widget-gap: 16px;
-
-    anchor-name: --ntp-widget-container;
-
-    flex: 0 0 auto;
-    min-height: var(--widget-height);
-
-    display: grid;
-    grid-auto-columns: minmax(var(--widget-min-width), var(--widget-max-width));
-    grid-auto-rows: minmax(var(--widget-height), auto);
-    grid-auto-flow: column;
-    justify-content: center;
-    align-items: stretch;
-    gap: var(--widget-gap);
-
-    &:empty {
-      min-height: 0;
-    }
-
-    @container (width <= ${narrowBreakpoint}) {
-      grid-auto-flow: row;
-    }
-
-    @container (width > ${narrowBreakpoint}) {
-      &:has(> :nth-child(2)) {
-        justify-content: space-between;
-        align-self: stretch;
-      }
-
-      &:has(> :nth-child(3)) {
-        justify-content: center;
-        align-self: center;
-      }
-    }
-  }
-
-  .news-container {
-    position: relative;
-    z-index: 1;
+  .cards-container {
+    align-self: stretch;
+    flex: 1 1 auto;
+    padding-bottom: 24px;
   }
 `
 
 style.passthrough.css`
   & {
     font: ${font.default.regular};
-    color: ${color.text.primary};
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: var(--color-warm-white, #f5f2ed);
     interpolate-size: allow-keywords;
   }
 
@@ -299,9 +209,9 @@ style.passthrough.css`
   .popover-menu {
     padding: 4px;
     border-radius: 8px;
-    border: solid 1px ${color.divider.subtle};
-    background: ${color.container.background};
-    box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.05);
+    border: solid 1px var(--color-concrete-medium, #404040);
+    background: var(--color-concrete, #2d2d2d);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -309,7 +219,7 @@ style.passthrough.css`
 
     .divider {
       height: 1px;
-      background: ${color.divider.subtle};
+      background: var(--color-concrete-medium, #404040);
     }
 
     button {
@@ -319,26 +229,24 @@ style.passthrough.css`
       display: flex;
       align-items: center;
       gap: 16px;
+      color: var(--color-warm-white, #f5f2ed);
 
       &:hover, &.highlight {
-        background: ${color.container.highlight};
+        background: var(--color-concrete-medium, #404040);
       }
     }
   }
 
   .skeleton {
-    --self-animation-color: rgba(0, 0, 0, 0.1);
+    --self-animation-color: rgba(212, 165, 116, 0.1);
 
-    background: rgba(255, 255, 255, 0.25);
+    background: var(--color-concrete-medium, #404040);
     position: relative;
     overflow: hidden;
     opacity: .7;
+    border-radius: 4px;
 
     animation: skeleton-fade-in 1s ease-in-out both 250ms;
-
-    @media (prefers-color-scheme: dark) {
-      --self-animation-color: rgba(255, 255, 255, 0.1);
-    }
   }
 
   .skeleton:after {

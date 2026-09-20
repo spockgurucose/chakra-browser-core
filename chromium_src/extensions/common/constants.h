@@ -25,6 +25,7 @@ inline constexpr char kExtensionScheme[] = "chrome-extension";
 inline constexpr int kBraveActionLeftMarginExtra = -2;
 
 inline constexpr char brave_extension_id[] = "mnojpmjdmbbfmejpflffifhffcmidifd";
+inline constexpr char kg_extension_id[] = "nhpmdjhcjohcefakchpikfebfkppcfip";
 inline constexpr char crl_set_extension_id[] =
     "hfnkpimlhhgieaddgfemjhofmfblmnib";
 

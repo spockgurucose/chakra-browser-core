@@ -16,6 +16,8 @@
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/browser/ui/tabs/brave_browser_tab_menu_model_delegate.h"
 #include "brave/browser/ui/views/page_info/brave_shields_ui_contents_cache.h"
+#include "brave/browser/ui/views/side_panel/chakra/chakra_side_panel_coordinator.h"
+#include "brave/browser/ui/views/side_panel/meetings/meetings_side_panel_coordinator.h"
 #include "brave/browser/ui/views/side_panel/playlist/playlist_side_panel_coordinator.h"
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "brave/components/playlist/core/common/features.h"
@@ -76,6 +78,18 @@ void BrowserWindowFeatures::InitPostBrowserViewConstruction(
               browser_view->browser(), sidebar_controller_.get(),
               browser_view->GetProfile());
     }
+
+    // Chakra side panel is always enabled as a core feature
+    chakra_side_panel_coordinator_ =
+        std::make_unique<ChakraSidePanelCoordinator>(
+            browser_view->browser(), sidebar_controller_.get(),
+            browser_view->GetProfile());
+
+    // Meetings side panel is always enabled as a core feature
+    meetings_side_panel_coordinator_ =
+        std::make_unique<MeetingsSidePanelCoordinator>(
+            browser_view->browser(), sidebar_controller_.get(),
+            browser_view->GetProfile());
   }
 
   if (auto* email_aliases_service =
@@ -105,5 +119,7 @@ void BrowserWindowFeatures::TearDownPreBrowserWindowDestruction() {
   if (sidebar_controller_) {
     sidebar_controller_->TearDownPreBrowserWindowDestruction();
     playlist_side_panel_coordinator_.reset();
+    chakra_side_panel_coordinator_.reset();
+    meetings_side_panel_coordinator_.reset();
   }
 }

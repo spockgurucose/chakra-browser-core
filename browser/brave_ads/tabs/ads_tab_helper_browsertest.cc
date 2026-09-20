@@ -25,7 +25,10 @@
 #include "brave/browser/brave_ads/ads_service_factory.h"
 #include "brave/components/brave_ads/core/browser/service/ads_service_mock.h"
 #include "brave/components/brave_ads/core/public/prefs/pref_names.h"
+#include "brave/components/brave_rewards/core/buildflags/buildflags.h"
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
 #include "brave/components/brave_rewards/core/pref_names.h"
+#endif
 #include "brave/components/constants/brave_paths.h"
 #include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
@@ -530,6 +533,7 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
   SimulateHttpStatusCodePage(net::HTTP_OK);
 }
 
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
 IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
                        NotifyTabHtmlContentDidChangeForRewardsUser) {
   GetPrefs()->SetBoolean(brave_rewards::prefs::kEnabled, true);
@@ -545,7 +549,9 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
                         /*has_user_gesture=*/true);
   run_loop.Run();
 }
+#endif
 
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
 IN_PROC_BROWSER_TEST_F(
     BraveAdsTabHelperTest,
     NotifyTabHtmlContentDidChangeWithEmptyHtmlForNonRewardsUser) {
@@ -562,7 +568,9 @@ IN_PROC_BROWSER_TEST_F(
                         /*has_user_gesture=*/true);
   run_loop.Run();
 }
+#endif
 
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
 IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
                        DoNotNotifyTabHtmlContentDidChangeIfTabWasRestored) {
   GetPrefs()->SetBoolean(brave_rewards::prefs::kEnabled, true);
@@ -592,7 +600,9 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
 
   EXPECT_TRUE(WaitForActiveWebContentsToLoad());
 }
+#endif
 
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
 IN_PROC_BROWSER_TEST_F(
     BraveAdsTabHelperTest,
     DoNotNotifyTabHtmlContentDidChangeForPreviouslyCommittedNavigation) {
@@ -613,7 +623,9 @@ IN_PROC_BROWSER_TEST_F(
 
   EXPECT_TRUE(WaitForActiveWebContentsToLoad());
 }
+#endif
 
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
 IN_PROC_BROWSER_TEST_F(
     BraveAdsTabHelperTest,
     DoNotNotifyTabHtmlContentDidChangeForHttpClientErrorResponsePage) {
@@ -658,7 +670,9 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
     run_loop.Run();
   }
 }
+#endif
 
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
 IN_PROC_BROWSER_TEST_F(
     BraveAdsTabHelperTest,
     NotifyTabTextContentDidChangeForRewardsUserOptedInToNotificationAds) {
@@ -707,7 +721,9 @@ IN_PROC_BROWSER_TEST_F(
   NavigateToRelativeURL(kMultiPageApplicationWebpage,
                         /*has_user_gesture=*/true);
 }
+#endif
 
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
 IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
                        DoNotNotifyTabTextContentDidChangeIfTabWasRestored) {
   GetPrefs()->SetBoolean(brave_rewards::prefs::kEnabled, true);
@@ -801,6 +817,7 @@ IN_PROC_BROWSER_TEST_F(
 
   EXPECT_TRUE(WaitForActiveWebContentsToLoad());
 }
+#endif
 
 IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
                        NotifyTabDidStartPlayingMediaForAutoplayVideo) {

@@ -72,7 +72,7 @@ class UIHandler : public ai_chat::mojom::UntrustedUIHandler {
 
   // ai_chat::mojom::UntrustedConversationUIHandler
   void OpenLearnMoreAboutBraveSearchWithLeo() override {
-    OpenURL(GURL(ai_chat::kLeoBraveSearchSupportUrl));
+    OpenURL(GURL(ai_chat::kChakraSearchSupportUrl));
   }
 
   void OpenSearchURL(const std::string& search_query) override {

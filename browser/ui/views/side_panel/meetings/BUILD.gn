@@ -1,0 +1,25 @@
+# Copyright (c) 2024 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+source_set("meetings") {
+  sources = [
+    "meetings_side_panel_coordinator.cc",
+    "meetings_side_panel_coordinator.h",
+  ]
+
+  deps = [
+    "//base",
+    "//brave/browser/ui/webui/meetings_panel",
+    "//brave/components/constants",
+    "//brave/components/resources:strings_grit",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window:public",
+    "//chrome/browser/ui/views/side_panel",
+    "//content/public/browser",
+    "//ui/base",
+    "//ui/views",
+    "//url",
+  ]
+}

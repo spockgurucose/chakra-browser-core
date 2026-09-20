@@ -34,6 +34,8 @@
 #include "brave/browser/ui/webui/brave_welcome_page/brave_welcome_page_ui.h"
 #include "brave/browser/ui/webui/chakra_panel/chakra_panel_ui.h"
 #include "brave/browser/ui/webui/chakra_terminal/chakra_terminal_ui.h"
+#include "brave/browser/ui/webui/chakra_kg/chakra_kg_ui.h"
+#include "brave/browser/ui/webui/meetings_panel/meetings_panel_ui.h"
 #include "brave/browser/ui/webui/email_aliases/email_aliases_panel_ui.h"
 #include "brave/browser/ui/webui/private_new_tab_page/brave_private_new_tab_ui.h"
 #include "brave/browser/ui/webui/webcompat_reporter/webcompat_reporter_ui.h"
@@ -107,6 +109,16 @@ void RegisterChromeWebUIConfigs() {
 
   // Chakra Panel - unified Chat + Terminal interface
   map.AddWebUIConfig(std::make_unique<ChakraPanelUIConfig>());
+
+  // Meetings Panel - meeting transcription
+  map.AddWebUIConfig(std::make_unique<MeetingsPanelUIConfig>());
+
+  // Knowledge Graph — chakra://kg and aliases
+  map.AddWebUIConfig(std::make_unique<ChakraKGUIConfig>(kChakraKGHost));
+  map.AddWebUIConfig(std::make_unique<ChakraKGUIConfig>(kChakraKnowledgeHost));
+  map.AddWebUIConfig(std::make_unique<ChakraKGUIConfig>(kChakraKnowledgeGraphHost));
+  map.AddWebUIConfig(std::make_unique<ChakraKGUIConfig>(kChakraContextHost));
+  map.AddWebUIConfig(std::make_unique<ChakraKGUIConfig>(kChakraContextHubHost));
 #if BUILDFLAG(ENABLE_SPEEDREADER)
   map.AddWebUIConfig(std::make_unique<SpeedreaderToolbarUIConfig>());
 #endif

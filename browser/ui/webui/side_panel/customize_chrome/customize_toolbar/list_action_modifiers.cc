@@ -12,8 +12,11 @@
 #include "base/containers/contains.h"
 #include "base/containers/fixed_flat_set.h"
 #include "base/strings/utf_string_conversions.h"
-#include "brave/browser/brave_rewards/rewards_util.h"
 #include "brave/browser/ui/webui/side_panel/customize_chrome/customize_toolbar/brave_action.h"
+#include "brave/components/brave_rewards/core/buildflags/buildflags.h"
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
+#include "brave/browser/brave_rewards/rewards_util.h"
+#endif
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/brave_news/common/buildflags/buildflags.h"
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
@@ -53,9 +56,11 @@ namespace {
 
 void AddActionsForAddressBarCategory(Profile* profile,
                                      std::vector<BraveAction>& brave_actions) {
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
   if (brave_rewards::IsSupportedForProfile(profile)) {
     brave_actions.push_back(kShowReward);
   }
+#endif
 
 #if BUILDFLAG(ENABLE_BRAVE_NEWS)
   if (!profile->GetPrefs()->GetBoolean(

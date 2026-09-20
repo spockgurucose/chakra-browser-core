@@ -96,6 +96,18 @@ inline constexpr char kRewriterUIHost[] = "rewriter";
 inline constexpr char kChakraPanelHost[] = "chakra";
 inline constexpr char kChakraPanelURL[] = "chrome://chakra/";
 
+// Meetings Panel - meeting transcription and intelligence
+inline constexpr char kMeetingsPanelHost[] = "meetings";
+inline constexpr char kMeetingsPanelURL[] = "chrome://meetings/";
+
+// Knowledge Graph — accessible as chakra://kg and all aliases below
+inline constexpr char kChakraKGHost[] = "kg";
+inline constexpr char kChakraKGURL[] = "chrome://kg/";
+inline constexpr char kChakraKnowledgeHost[] = "knowledge";
+inline constexpr char kChakraKnowledgeGraphHost[] = "knowledge-graph";
+inline constexpr char kChakraContextHost[] = "context";
+inline constexpr char kChakraContextHubHost[] = "context-hub";
+
 // Chakra Terminal (legacy) - embedded Claude Code terminal
 // TODO: Remove after migration to unified chrome://chakra/
 inline constexpr char kChakraTerminalHost[] = "terminal";

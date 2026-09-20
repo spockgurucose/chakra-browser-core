@@ -85,6 +85,10 @@ class AIChatAgentProfileManager;
 #endif
 }  // namespace ai_chat
 
+namespace chakra {
+class ChakraServerManager;
+}  // namespace chakra
+
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_ANDROID)
 class DayZeroBrowserUIExptManager;
 #endif
@@ -218,6 +222,9 @@ class BraveBrowserProcessImpl : public BraveBrowserProcess,
   std::unique_ptr<ai_chat::AIChatAgentProfileManager>
       ai_chat_agent_profile_manager_;
 #endif
+
+  // Chakra server manager - starts PTY and Bridge servers for the unified UI
+  std::unique_ptr<chakra::ChakraServerManager> chakra_server_manager_;
 };
 
 #endif  // BRAVE_BROWSER_BRAVE_BROWSER_PROCESS_IMPL_H_

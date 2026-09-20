@@ -24,6 +24,11 @@
       <include name="IDR_CHAKRA_PANEL_MARKED_JS" file="marked.min.js" type="BINDATA"/>
       <include name="IDR_CHAKRA_PANEL_HIGHLIGHT_JS" file="highlight.min.js" type="BINDATA"/>
       <include name="IDR_CHAKRA_PANEL_HIGHLIGHT_CSS" file="hljs-github-dark.css" type="BINDATA"/>
+      <!-- Knowledge Graph and Ambient Intelligence panels -->
+      <include name="IDR_CHAKRA_PANEL_GRAPHOLOGY_JS" file="graphology.min.js" type="BINDATA"/>
+      <include name="IDR_CHAKRA_PANEL_SIGMA_JS" file="sigma.min.js" type="BINDATA"/>
+      <include name="IDR_CHAKRA_PANEL_KG_JS" file="kg.js" type="BINDATA"/>
+      <include name="IDR_CHAKRA_PANEL_AMBIENT_JS" file="ambient.js" type="BINDATA"/>
     </includes>
   </release>
 </grit>

@@ -3,13 +3,19 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { color, font } from '@brave/leo/tokens/css/variables'
+import { font } from '@brave/leo/tokens/css/variables'
 import { scoped } from '$web-common/scoped_css'
 
 import newsGraphic from '../../assets/news_graphic.svg'
 
 export const style = scoped.css`
   & {
+    /* Tadao Ando Design System */
+    --color-concrete-medium: #404040;
+    --color-warm-white: #f5f2ed;
+    --color-cream: #e8e4dc;
+    --color-amber: #d4a574;
+
     min-height: 100%;
     display: flex;
     flex-direction: column;
@@ -18,6 +24,7 @@ export const style = scoped.css`
 
   .title {
     font: ${font.components.buttonSmall};
+    color: var(--color-cream);
   }
 
   .opt-in {
@@ -37,14 +44,14 @@ export const style = scoped.css`
     .text {
       flex: 1 1 auto;
       font: ${font.default.semibold};
-      color: ${color.text.primary};
+      color: var(--color-warm-white);
     }
 
     .actions {
       padding: 0 8px;
 
       leo-button {
-        --leo-button-color: rgba(255, 255, 255, 0.20);
+        --leo-button-color: var(--color-concrete-medium);
         white-space: nowrap;
       }
     }
@@ -75,7 +82,7 @@ export const style = scoped.css`
       --leo-icon-size: 12px;
 
       font: ${font.xSmall.regular};
-      color: ${color.text.primary};
+      color: var(--color-cream);
       display: flex;
       align-items: center;
       gap: 6px;
@@ -84,7 +91,7 @@ export const style = scoped.css`
     .item-title {
       margin-top: 4px;
       font: ${font.small.semibold};
-      color: #fff;
+      color: var(--color-warm-white);
       overflow: hidden;
       line-clamp: 2;
       display: -webkit-box;

@@ -21,6 +21,7 @@ constexpr int kHelpMacResourceId = IDS_HELP_MAC;
 constexpr int kMediaRouterMenuItemTitleResourceId =
     IDS_MEDIA_ROUTER_MENU_ITEM_TITLE;
 constexpr int kShowGoogleLensShortcut = IDC_SHOW_GOOGLE_LENS_SHORTCUT;
+constexpr int kDeveloperMenuMacResourceId = IDS_DEVELOPER_MENU_MAC;
 }  // namespace
 
 // Insert "New Private Window with Tor" in "File" menu
@@ -66,6 +67,15 @@ IDS_IDC_COMMANDER).command_id(IDC_COMMANDER)                     \
 #define IDC_SHOW_GOOGLE_LENS_SHORTCUT \
   kShowGoogleLensShortcut).remove_if(true
 
+// Insert "Toggle Chakra" in "View" menu before Developer submenu
+// Cmd+Shift+K shortcut (uppercase K implies Shift on macOS)
+#undef IDS_DEVELOPER_MENU_MAC
+#define IDS_DEVELOPER_MENU_MAC                                                \
+  IDS_TOGGLE_CHAKRA_MAC)                                                      \
+      .command_id(IDC_TOGGLE_CHAKRA_PANEL)                                    \
+      .key_equivalent(@"K", NSEventModifierFlagCommand),                      \
+  Item(kDeveloperMenuMacResourceId
+
 #include <chrome/browser/ui/cocoa/main_menu_builder.mm>
 
 #undef IDC_SHOW_GOOGLE_LENS_SHORTCUT
@@ -80,3 +90,5 @@ IDS_IDC_COMMANDER).command_id(IDC_COMMANDER)                     \
 #define IDS_HELP_MAC kHelpMacResourceId
 #undef IDS_REOPEN_CLOSED_TABS_MAC
 #define IDS_REOPEN_CLOSED_TABS_MAC kReopenCloseTabsMacResourceId
+#undef IDS_DEVELOPER_MENU_MAC
+#define IDS_DEVELOPER_MENU_MAC kDeveloperMenuMacResourceId

@@ -53,6 +53,7 @@ class SidebarControlView : public views::View,
 
   // views::View overrides:
   void OnThemeChanged() override;
+  void OnEvent(ui::Event* event) override;
 
   // views::ContextMenuController overrides:
   void ShowContextMenuForViewImpl(

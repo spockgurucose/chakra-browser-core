@@ -7,6 +7,8 @@ class ChakraApp {
   constructor() {
     this.chatPanel = null;
     this.terminalPanel = null;
+    this.kgPanel = null;
+    this.ambientPanel = null;
     this.activePanel = 'chat';
 
     // DOM elements
@@ -23,6 +25,8 @@ class ChakraApp {
     // Initialize panels
     this.chatPanel = new ChatPanel();
     this.terminalPanel = new TerminalPanel();
+    this.kgPanel = new KGPanel();
+    this.ambientPanel = new AmbientPanel();
 
     // Expose terminalPanel for retry button access
     window.terminalPanel = this.terminalPanel;
@@ -32,12 +36,20 @@ class ChakraApp {
     this.setupSettings();
     this.setupTerminalIntegration();
 
-    // Check URL params for initial panel
+    // Check URL params or hash for initial panel
     const params = new URLSearchParams(window.location.search);
-    const panel = params.get('panel');
-    if (panel === 'terminal') {
-      this.switchToPanel('terminal');
+    const paramPanel = params.get('panel');
+    const hashPanel = window.location.hash.replace('#', '');
+    const initialPanel = paramPanel || hashPanel;
+    if (initialPanel && initialPanel !== 'chat') {
+      this.switchToPanel(initialPanel);
     }
+
+    // Listen for hash changes so service worker messages can navigate panels
+    window.addEventListener('hashchange', () => {
+      const panel = window.location.hash.replace('#', '');
+      if (panel) this.switchToPanel(panel);
+    });
 
     console.log('Chakra initialized');
   }
@@ -63,20 +75,27 @@ class ChakraApp {
       panel.classList.toggle('active', isActive);
     });
 
-    // Notify panels
+    // Notify panels of hide/show transitions
     if (this.activePanel === 'terminal' && panelName !== 'terminal') {
       this.terminalPanel.onHide();
+    }
+    if (this.activePanel === 'ambient' && panelName !== 'ambient') {
+      this.ambientPanel.onHide();
     }
 
     if (panelName === 'terminal') {
       this.terminalPanel.onShow();
+    } else if (panelName === 'kg') {
+      this.kgPanel.onShow();
+    } else if (panelName === 'ambient') {
+      this.ambientPanel.onShow();
     }
 
     this.activePanel = panelName;
 
-    // Update URL without reload
+    // Update URL without reload — use hash so service worker can navigate via location.hash
     const url = new URL(window.location);
-    url.searchParams.set('panel', panelName);
+    url.hash = panelName;
     window.history.replaceState({}, '', url);
   }
 
@@ -282,8 +301,8 @@ class ChakraApp {
     window.getPageContext = () => {
       if (this.chatPanel) {
         return {
-          url: this.chatPanel.pageState?.url || 'about:blank',
-          title: this.chatPanel.pageState?.title || 'New Tab'
+          url: this.chatPanel.pageUrl?.textContent || 'about:blank',
+          title: this.chatPanel.pageTitle?.textContent || 'New Tab'
         };
       }
       return { url: 'about:blank', title: 'New Tab' };

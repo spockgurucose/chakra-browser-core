@@ -96,7 +96,7 @@ class UIHandler : public ai_chat::mojom::UntrustedUIHandler {
     if (!web_ui_->GetRenderFrameHost()->HasTransientUserActivation()) {
       return;
     }
-    OpenURL(GURL(ai_chat::kLeoBraveSearchSupportUrl));
+    OpenURL(GURL(ai_chat::kChakraSearchSupportUrl));
   }
 
   void OpenSearchURL(const std::string& search_query) override {
@@ -247,7 +247,7 @@ class UIHandler : public ai_chat::mojom::UntrustedUIHandler {
   void OpenAIChatCustomizationSettings() override {
 #if !BUILDFLAG(IS_ANDROID)
     chrome::ShowSettingsSubPageForProfile(
-        Profile::FromWebUI(web_ui_), ai_chat::kBraveAIChatCustomizationSubPage);
+        Profile::FromWebUI(web_ui_), ai_chat::kChakraAIChatCustomizationSubPage);
 #else
     NOTIMPLEMENTED();
 #endif

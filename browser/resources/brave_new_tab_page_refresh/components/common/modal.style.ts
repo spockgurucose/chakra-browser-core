@@ -3,18 +3,24 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { color, effect } from '@brave/leo/tokens/css/variables'
+/* Unused Leo imports removed - using Tadao Ando design tokens */
 import { scoped } from '$web-common/scoped_css'
 
 export const style = scoped.css`
   :scope {
     --self-fade-duration: 120ms;
+    /* Tadao Ando Design System */
+    --color-concrete: #2d2d2d;
+    --color-concrete-medium: #404040;
+    --color-warm-white: #f5f2ed;
 
     position: fixed;
     margin: auto;
     border-radius: 16px;
-    background: ${color.container.background};
-    box-shadow: ${effect.elevation['05']};
+    background: var(--color-concrete);
+    border: 1px solid var(--color-concrete-medium);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    color: var(--color-warm-white);
     display: none;
     opacity: 0;
     transform: scale(1);
@@ -41,7 +47,7 @@ export const style = scoped.css`
     }
 
     &:modal::backdrop {
-      background: rgba(0, 0, 0, 0.15);
+      background: rgba(0, 0, 0, 0.5);
 
       @starting-style {
         background: rgba(0, 0, 0, 0);

@@ -316,6 +316,20 @@ void ToggleAIChat(Browser* browser) {
 #endif
 }
 
+void ToggleChakraPanel(Browser* browser) {
+  LOG(INFO) << "[CHAKRA DEBUG] ToggleChakraPanel called";
+#if defined(TOOLKIT_VIEWS)
+  SidePanelUI* side_panel_ui = browser->GetFeatures().side_panel_ui();
+  LOG(INFO) << "[CHAKRA DEBUG] side_panel_ui = " << (side_panel_ui ? "valid" : "null");
+  if (side_panel_ui) {
+    LOG(INFO) << "[CHAKRA DEBUG] Calling Toggle with kChakra";
+    side_panel_ui->Toggle(SidePanelEntry::Key(SidePanelEntryId::kChakra),
+                          SidePanelOpenTrigger::kToolbarButton);
+    LOG(INFO) << "[CHAKRA DEBUG] Toggle called successfully";
+  }
+#endif
+}
+
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
 void ShowWalletBubble(Browser* browser) {
 #if defined(TOOLKIT_VIEWS)

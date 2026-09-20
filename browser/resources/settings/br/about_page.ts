@@ -34,8 +34,8 @@ const buildBraveVersionLink = (braveVersion: string, build: string) => {
   wrapper.setAttribute('id', 'release-notes')
   wrapper.setAttribute('target', '_blank')
   wrapper.setAttribute('rel', 'noopener noreferrer')
-  wrapper.setAttribute('href', 'https://brave.com/latest/')
-  wrapper.textContent = `Brave ${braveVersion} ${build}`
+  wrapper.setAttribute('href', 'https://chakrabrowser.com/releases/')
+  wrapper.textContent = `Chakra ${braveVersion} ${build}`
 
   return wrapper
 }
@@ -65,7 +65,7 @@ RegisterPolymerTemplateModifications({
       wrapper.setAttribute('id', 'release-notes')
       wrapper.setAttribute('target', '_blank')
       wrapper.setAttribute('rel', 'noopener noreferrer')
-      wrapper.setAttribute('href', 'https://brave.com/latest/')
+      wrapper.setAttribute('href', 'https://chakrabrowser.com/releases/')
 
       const parent = version.parentNode
       parent?.replaceChild(wrapper, version)
@@ -85,12 +85,12 @@ RegisterPolymerTemplateModifications({
     if (updateStatusMessageLink) {
       // <if expr="is_win">
       updateStatusMessageLink.href =
-        'https://support.brave.app/hc/en-us/articles/360042816611-Why-isn-t-Brave-updating-automatically-on-Windows-'
+        'https://chakrabrowser.com/support/updates-windows'
       // </if>
 
       // <if expr="not is_win">
         updateStatusMessageLink.href =
-          'https://community.brave.app?p=update_error'
+          'https://chakrabrowser.com/support/updates'
       // </if>
     }
   }

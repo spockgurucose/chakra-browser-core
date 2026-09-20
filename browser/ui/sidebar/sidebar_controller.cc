@@ -149,18 +149,26 @@ void SidebarController::ActivateItemAt(std::optional<size_t> index,
 
 void SidebarController::ActivatePanelItem(
     SidebarItem::BuiltInItemType panel_item) {
+  LOG(INFO) << "[CHAKRA DEBUG] ActivatePanelItem called with panel_item: "
+            << static_cast<int>(panel_item);
   // For panel item activation, SidePanelUI is the single source of truth.
   auto* side_panel_ui = browser_->GetFeatures().side_panel_ui();
   if (!side_panel_ui) {
+    LOG(ERROR) << "[CHAKRA DEBUG] side_panel_ui is NULL!";
     return;
   }
   CHECK(side_panel_ui);
   if (panel_item == SidebarItem::BuiltInItemType::kNone) {
+    LOG(INFO) << "[CHAKRA DEBUG] Closing panel (kNone)";
     side_panel_ui->Close(SidePanelEntry::PanelType::kContent);
     return;
   }
 
-  side_panel_ui->Show(sidebar::SidePanelIdFromSideBarItemType(panel_item));
+  auto entry_id = sidebar::SidePanelIdFromSideBarItemType(panel_item);
+  LOG(INFO) << "[CHAKRA DEBUG] Calling side_panel_ui->Show with entry_id: "
+            << static_cast<int>(entry_id);
+  side_panel_ui->Show(entry_id);
+  LOG(INFO) << "[CHAKRA DEBUG] side_panel_ui->Show completed";
 }
 
 void SidebarController::DeactivateCurrentPanel() {

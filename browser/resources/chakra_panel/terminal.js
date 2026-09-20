@@ -34,6 +34,11 @@ class TerminalPanel {
 
     // Configuration
     this.ptyServerUrl = 'ws://localhost:7681';
+    // Sandbox directory - must match CHAKRA_WORKSPACE in pty-server
+    this.sandboxDir = '/Users/ec2-user/.chakra/workspace';
+    this.workspaces = [];
+    this.currentWorkspace = null;
+    this.dropdownOpen = false;
 
     // DOM elements
     this.container = document.getElementById('xterm-container');
@@ -42,12 +47,23 @@ class TerminalPanel {
     this.statusText = this.statusBar.querySelector('.terminal-status-text');
     this.reconnectBtn = document.getElementById('reconnect-btn');
 
+    // Workspace elements
+    this.workspaceDropdownBtn = document.getElementById('workspace-dropdown-btn');
+    this.workspaceDropdown = document.getElementById('workspace-dropdown');
+    this.workspaceList = document.getElementById('workspace-list');
+    this.workspaceName = document.getElementById('workspace-name');
+    this.workspacePath = document.getElementById('workspace-path');
+    this.refreshWorkspacesBtn = document.getElementById('refresh-workspaces');
+    this.addWorkspaceBtn = document.getElementById('add-workspace-btn');
+
     this.init();
   }
 
   init() {
     this.setupTerminal();
     this.setupEventListeners();
+    this.setupWorkspaceListeners();
+    this.loadWorkspaceState();
   }
 
   setupTerminal() {
@@ -129,6 +145,191 @@ class TerminalPanel {
         this.socket.send(JSON.stringify({ type: 'resize', cols, rows }));
       }
     });
+  }
+
+  setupWorkspaceListeners() {
+    // Toggle dropdown
+    this.workspaceDropdownBtn?.addEventListener('click', () => {
+      this.toggleWorkspaceDropdown();
+    });
+
+    // Refresh workspaces
+    this.refreshWorkspacesBtn?.addEventListener('click', () => {
+      this.refreshWorkspaces();
+    });
+
+    // Add new workspace
+    this.addWorkspaceBtn?.addEventListener('click', () => {
+      this.createNewWorkspace();
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      if (this.dropdownOpen &&
+          !this.workspaceDropdownBtn?.contains(e.target) &&
+          !this.workspaceDropdown?.contains(e.target)) {
+        this.closeWorkspaceDropdown();
+      }
+    });
+  }
+
+  toggleWorkspaceDropdown() {
+    if (this.dropdownOpen) {
+      this.closeWorkspaceDropdown();
+    } else {
+      this.openWorkspaceDropdown();
+    }
+  }
+
+  openWorkspaceDropdown() {
+    this.dropdownOpen = true;
+    this.workspaceDropdown?.classList.remove('hidden');
+    this.workspaceDropdownBtn?.classList.add('open');
+    this.fetchWorkspaces();
+  }
+
+  closeWorkspaceDropdown() {
+    this.dropdownOpen = false;
+    this.workspaceDropdown?.classList.add('hidden');
+    this.workspaceDropdownBtn?.classList.remove('open');
+  }
+
+  async fetchWorkspaces() {
+    try {
+      const response = await fetch('http://localhost:9225/workspaces', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ baseDir: this.sandboxDir })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        this.workspaces = data.workspaces || [];
+        this.renderWorkspaceList();
+      } else {
+        this.workspaces = [];
+        this.renderWorkspaceList();
+      }
+    } catch (error) {
+      console.warn('Failed to fetch workspaces:', error);
+      this.workspaces = [];
+      this.renderWorkspaceList();
+    }
+  }
+
+  renderWorkspaceList() {
+    if (!this.workspaceList) return;
+
+    if (this.workspaces.length === 0) {
+      terminalSafeSetInnerHTML(this.workspaceList, `
+        <div class="workspace-empty">
+          No projects found in ${this.sandboxDir}
+        </div>
+      `);
+      return;
+    }
+
+    terminalSafeSetInnerHTML(this.workspaceList, this.workspaces.map(ws => `
+      <button class="workspace-item ${ws.path === this.currentWorkspace?.path ? 'active' : ''}"
+              data-path="${ws.path}" data-name="${ws.name}">
+        <svg class="workspace-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+        </svg>
+        <div class="workspace-item-info">
+          <div class="workspace-item-name">${ws.name}</div>
+          <div class="workspace-item-path">${ws.path}</div>
+        </div>
+      </button>
+    `).join(''));
+
+    // Add click listeners
+    this.workspaceList.querySelectorAll('.workspace-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const path = item.dataset.path;
+        const name = item.dataset.name;
+        this.selectWorkspace({ name, path });
+      });
+    });
+  }
+
+  selectWorkspace(workspace) {
+    this.currentWorkspace = workspace;
+    this.updateWorkspaceDisplay();
+    this.closeWorkspaceDropdown();
+    this.saveWorkspaceState();
+
+    // Change directory in terminal
+    if (this.isSocketReady()) {
+      this.sendCommand(`cd "${workspace.path}" && pwd`);
+    }
+  }
+
+  updateWorkspaceDisplay() {
+    if (this.currentWorkspace) {
+      if (this.workspaceName) this.workspaceName.textContent = this.currentWorkspace.name;
+      if (this.workspacePath) this.workspacePath.textContent = this.currentWorkspace.path;
+    } else {
+      if (this.workspaceName) this.workspaceName.textContent = 'No workspace';
+      if (this.workspacePath) this.workspacePath.textContent = 'Select a project to start';
+    }
+  }
+
+  async refreshWorkspaces() {
+    const btn = this.refreshWorkspacesBtn;
+    btn?.classList.add('spinning');
+    if (btn) btn.disabled = true;
+
+    try {
+      await this.fetchWorkspaces();
+    } finally {
+      setTimeout(() => {
+        btn?.classList.remove('spinning');
+        if (btn) btn.disabled = false;
+      }, 500);
+    }
+  }
+
+  createNewWorkspace() {
+    const name = prompt('Enter project name:');
+    if (!name || !name.trim()) return;
+
+    const safeName = name.trim().replace(/[^a-zA-Z0-9_-]/g, '-');
+    const newPath = `${this.sandboxDir}/${safeName}`;
+
+    // Create directory and switch to it
+    if (this.isSocketReady()) {
+      this.sendCommand(`mkdir -p "${newPath}" && cd "${newPath}" && pwd`);
+      this.currentWorkspace = { name: safeName, path: newPath };
+      this.updateWorkspaceDisplay();
+      this.saveWorkspaceState();
+      this.closeWorkspaceDropdown();
+    }
+  }
+
+  saveWorkspaceState() {
+    try {
+      localStorage.setItem('chakra_current_workspace', JSON.stringify(this.currentWorkspace));
+      localStorage.setItem('chakra_sandbox_dir', this.sandboxDir);
+    } catch (e) {
+      console.warn('Failed to save workspace state:', e);
+    }
+  }
+
+  loadWorkspaceState() {
+    try {
+      const savedWorkspace = localStorage.getItem('chakra_current_workspace');
+      const savedSandboxDir = localStorage.getItem('chakra_sandbox_dir');
+
+      if (savedSandboxDir) {
+        this.sandboxDir = savedSandboxDir;
+      }
+      if (savedWorkspace) {
+        this.currentWorkspace = JSON.parse(savedWorkspace);
+      }
+      this.updateWorkspaceDisplay();
+    } catch (e) {
+      console.warn('Failed to load workspace state:', e);
+    }
   }
 
   isSocketReady() {
@@ -369,6 +570,9 @@ class TerminalPanel {
     // Connect if not already connected
     if (!this.isConnected) {
       this.connect();
+    } else if (this.currentWorkspace) {
+      // Ensure we're in the right workspace
+      this.sendCommand(`cd "${this.currentWorkspace.path}"`);
     }
   }
 

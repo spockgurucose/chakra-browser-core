@@ -71,4 +71,19 @@ void BraveBrowserActions::InitializeBrowserActions() {
             .Build());
   }
 #endif
+
+  // Chakra unified interface (Chat + Terminal) - always enabled
+  root_action_item_->AddChild(
+      SidePanelAction(SidePanelEntryId::kChakra, IDS_SIDEBAR_CHAKRA_ITEM_TITLE,
+                      IDS_SIDEBAR_CHAKRA_ITEM_TITLE, kChakraIcon,
+                      kActionSidePanelShowChakra, bwi, true)
+          .Build());
+
+  // Meetings transcription panel - always enabled
+  root_action_item_->AddChild(
+      SidePanelAction(SidePanelEntryId::kMeetings,
+                      IDS_SIDEBAR_MEETINGS_ITEM_TITLE,
+                      IDS_SIDEBAR_MEETINGS_ITEM_TITLE, kMeetingsIcon,
+                      kActionSidePanelShowMeetings, bwi, true)
+          .Build());
 }

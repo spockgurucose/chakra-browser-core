@@ -344,7 +344,9 @@ BraveBrowserView::BraveBrowserView(Browser* browser) : BrowserView(browser) {
 
   // Only normal window (tabbed) should have sidebar.
   const bool can_have_sidebar = sidebar::CanUseSidebar(browser_);
+  LOG(INFO) << "[CHAKRA DEBUG] BraveBrowserView: can_have_sidebar = " << can_have_sidebar;
   if (can_have_sidebar) {
+    LOG(INFO) << "[CHAKRA DEBUG] Creating SidebarContainerView";
     // Wrap chromium side panel with our sidebar container
     auto original_side_panel =
         RemoveChildViewT(contents_height_side_panel_.get());
@@ -656,13 +658,17 @@ void BraveBrowserView::NotifyDialogPositionRequiresUpdate() {
 
 void BraveBrowserView::OnAcceleratorsChanged(
     const commands::AcceleratorPrefManager::Accelerators& changed) {
+  LOG(INFO) << "[CHAKRA DEBUG] OnAcceleratorsChanged called with " << changed.size() << " commands";
   DCHECK(base::FeatureList::IsEnabled(commands::features::kBraveCommands));
 
   auto* focus_manager = GetFocusManager();
   DCHECK(focus_manager);
 
   for (const auto& [command_id, accelerators] : changed) {
+    LOG(INFO) << "[CHAKRA DEBUG] Processing command_id=" << command_id
+              << " with " << accelerators.size() << " accelerators";
     if (IsUnsupportedCommand(command_id, browser())) {
+      LOG(INFO) << "[CHAKRA DEBUG] Command " << command_id << " is unsupported, skipping";
       continue;
     }
 
@@ -676,13 +682,18 @@ void BraveBrowserView::OnAcceleratorsChanged(
 
     // Register current accelerators
     for (const auto& accelerator : accelerators) {
+      LOG(INFO) << "[CHAKRA DEBUG] Registering accelerator for command " << command_id
+                << ": key=" << accelerator.key_code()
+                << " modifiers=" << accelerator.modifiers();
       if (focus_manager->IsAcceleratorRegistered(accelerator)) {
+        LOG(INFO) << "[CHAKRA DEBUG] Accelerator was already registered, unregistering first";
         focus_manager->UnregisterAccelerator(accelerator, this);
       }
 
       focus_manager->RegisterAccelerator(
           accelerator, ui::AcceleratorManager::kNormalPriority, this);
       accelerator_table_[accelerator] = command_id;
+      LOG(INFO) << "[CHAKRA DEBUG] Accelerator registered successfully";
     }
 
     // Unregister removed accelerators
@@ -773,14 +784,20 @@ bool BraveBrowserView::ShowBraveHelpBubbleView(const std::string& text) {
 }
 
 void BraveBrowserView::LoadAccelerators() {
+  LOG(INFO) << "[CHAKRA DEBUG] BraveBrowserView::LoadAccelerators called";
   if (base::FeatureList::IsEnabled(commands::features::kBraveCommands)) {
+    LOG(INFO) << "[CHAKRA DEBUG] kBraveCommands feature is ENABLED";
     auto* accelerator_service =
         commands::AcceleratorServiceFactory::GetForContext(
             browser()->profile());
     if (accelerator_service) {
+      LOG(INFO) << "[CHAKRA DEBUG] AcceleratorService exists, observing it";
       accelerators_observation_.Observe(accelerator_service);
       return;
     }
+    LOG(INFO) << "[CHAKRA DEBUG] AcceleratorService is NULL";
+  } else {
+    LOG(INFO) << "[CHAKRA DEBUG] kBraveCommands feature is DISABLED, using BrowserView::LoadAccelerators";
   }
   BrowserView::LoadAccelerators();
 }
@@ -1093,6 +1110,15 @@ void BraveBrowserView::UpdateContentsSeparatorVisibility() {
 }
 
 bool BraveBrowserView::AcceleratorPressed(const ui::Accelerator& accelerator) {
+  LOG(INFO) << "[CHAKRA DEBUG] AcceleratorPressed: key=" << accelerator.key_code()
+            << " modifiers=" << accelerator.modifiers();
+  int found_command_id = 0;
+  if (FindCommandIdForAccelerator(accelerator, &found_command_id)) {
+    LOG(INFO) << "[CHAKRA DEBUG] Found command_id=" << found_command_id << " for accelerator";
+  } else {
+    LOG(INFO) << "[CHAKRA DEBUG] No command found for accelerator";
+  }
+
   if (base::FeatureList::IsEnabled(tabs::kBraveSharedPinnedTabs) &&
       browser()->profile()->GetPrefs()->GetBoolean(
           brave_tabs::kSharedPinnedTab)) {

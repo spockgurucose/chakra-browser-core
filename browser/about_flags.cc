@@ -637,9 +637,9 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabCollapseDelayChoices[] = {
           FEATURE_VALUE_TYPE(ai_chat::features::kAllowPrivateIPs),             \
       },                                                                       \
       {                                                                        \
-          "brave-ai-chat-open-leo-from-brave-search",                          \
-          "Open Leo AI Chat from Brave Search",                                \
-          "Enables opening Leo AI Chat from Brave Search",                     \
+          "chakra-ai-chat-open-from-brave-search",                             \
+          "Open Chakra AI Chat from Brave Search",                             \
+          "Enables opening Chakra AI Chat from Brave Search",                  \
           kOsDesktop | kOsAndroid,                                             \
           FEATURE_VALUE_TYPE(ai_chat::features::kOpenAIChatFromBraveSearch),   \
       },                                                                       \

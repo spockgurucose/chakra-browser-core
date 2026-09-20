@@ -15,6 +15,7 @@
 #include "base/functional/bind.h"
 #include "base/json/json_reader.h"
 #include "brave/components/brave_extension/grit/brave_extension.h"
+#include "brave/components/kg_extension/grit/kg_extension.h"
 #include "brave/components/constants/brave_switches.h"
 #include "brave/components/constants/pref_names.h"
 #include "brave/components/web_discovery/buildflags/buildflags.h"
@@ -50,6 +51,7 @@ void BraveComponentLoader::AddDefaultComponentExtensions(
     bool skip_session_components) {
   ComponentLoader::AddDefaultComponentExtensions(skip_session_components);
   UpdateBraveExtension();
+  AddKGExtension();
 }
 
 bool BraveComponentLoader::UseBraveExtensionBackgroundPage() {
@@ -99,6 +101,16 @@ void BraveComponentLoader::UpdateBraveExtension() {
 
   const auto id = Add(std::move(*manifest), brave_extension_path);
   CHECK_EQ(id, brave_extension_id);
+}
+
+void BraveComponentLoader::AddKGExtension() {
+  base::FilePath kg_extension_path(FILE_PATH_LITERAL("kg_extension"));
+  auto& resource_bundle = ui::ResourceBundle::GetSharedInstance();
+  std::optional<base::Value::Dict> manifest = base::JSONReader::ReadDict(
+      resource_bundle.LoadDataResourceString(IDR_KG_EXTENSION),
+      base::JSON_PARSE_CHROMIUM_EXTENSIONS);
+  CHECK(manifest) << "invalid KG Extension manifest";
+  Add(std::move(*manifest), kg_extension_path);
 }
 
 }  // namespace extensions

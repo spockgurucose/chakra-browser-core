@@ -686,6 +686,22 @@ SidebarItem SidebarService::GetBuiltInItemForType(
       return SidebarItem();
     }
 #endif  // BUILDFLAG(ENABLE_AI_CHAT)
+    case SidebarItem::BuiltInItemType::kChakra: {
+      // Chakra is always enabled as a core feature
+      return SidebarItem::Create(
+          l10n_util::GetStringUTF16(IDS_SIDEBAR_CHAKRA_ITEM_TITLE),
+          SidebarItem::Type::kTypeBuiltIn,
+          SidebarItem::BuiltInItemType::kChakra,
+          /* open_in_panel = */ true);
+    }
+    case SidebarItem::BuiltInItemType::kMeetings: {
+      // Meetings is always enabled as a core feature
+      return SidebarItem::Create(
+          l10n_util::GetStringUTF16(IDS_SIDEBAR_MEETINGS_ITEM_TITLE),
+          SidebarItem::Type::kTypeBuiltIn,
+          SidebarItem::BuiltInItemType::kMeetings,
+          /* open_in_panel = */ true);
+    }
     case SidebarItem::BuiltInItemType::kNone:
       break;
   }

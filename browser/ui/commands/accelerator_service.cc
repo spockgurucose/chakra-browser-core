@@ -294,9 +294,29 @@ void AcceleratorService::AddCommandsListener(
 }
 
 void AcceleratorService::AddObserver(Observer* observer) {
+  LOG(INFO) << "[CHAKRA DEBUG] AcceleratorService::AddObserver called";
+  LOG(INFO) << "[CHAKRA DEBUG] accelerators_ size: " << accelerators_.size();
+  LOG(INFO) << "[CHAKRA DEBUG] default_accelerators_ size: " << default_accelerators_.size();
+
+  // Check if our command is in accelerators_ or default_accelerators_
+  if (accelerators_.find(IDC_TOGGLE_CHAKRA_PANEL) != accelerators_.end()) {
+    LOG(INFO) << "[CHAKRA DEBUG] IDC_TOGGLE_CHAKRA_PANEL IS in accelerators_ with "
+              << accelerators_[IDC_TOGGLE_CHAKRA_PANEL].size() << " accelerator(s)";
+  } else {
+    LOG(INFO) << "[CHAKRA DEBUG] IDC_TOGGLE_CHAKRA_PANEL NOT in accelerators_!";
+  }
+  if (default_accelerators_.find(IDC_TOGGLE_CHAKRA_PANEL) != default_accelerators_.end()) {
+    LOG(INFO) << "[CHAKRA DEBUG] IDC_TOGGLE_CHAKRA_PANEL IS in default_accelerators_ with "
+              << default_accelerators_[IDC_TOGGLE_CHAKRA_PANEL].size() << " accelerator(s)";
+  } else {
+    LOG(INFO) << "[CHAKRA DEBUG] IDC_TOGGLE_CHAKRA_PANEL NOT in default_accelerators_!";
+  }
+
   AcceleratorPrefManager::Accelerators changed;
   observers_.AddObserver(observer);
   const auto& system_managed = system_managed_;
+  LOG(INFO) << "[CHAKRA DEBUG] system_managed_ size: " << system_managed_.size();
+
   for (const auto& [command_id, accelerators] : accelerators_) {
     // Skip commands that are disabled by policy
     if (IsCommandDisabledByPolicy(command_id)) {
@@ -308,6 +328,14 @@ void AcceleratorService::AddObserver(Observer* observer) {
                            return !system_managed.contains(accelerator);
                          });
   }
+
+  LOG(INFO) << "[CHAKRA DEBUG] changed map size: " << changed.size();
+  int total_accels = 0;
+  for (const auto& [cmd, accels] : changed) {
+    total_accels += accels.size();
+  }
+  LOG(INFO) << "[CHAKRA DEBUG] total accelerators in changed: " << total_accels;
+
   observer->OnAcceleratorsChanged(changed);
 }
 

@@ -39,7 +39,7 @@ function getNamedIcon(engineHost: string) {
     case 'duckduckgo.com':
       return 'duckduckgo-color'
     case 'search.brave.com':
-      return 'social-brave-release-favicon-fullheight-color'
+      return 'chakra-wheel-color'
     case 'www.bing.com':
       return 'bing-color'
     case 'www.qwant.com':

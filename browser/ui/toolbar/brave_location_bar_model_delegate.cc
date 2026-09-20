@@ -88,15 +88,11 @@ bool BraveLocationBarModelDelegate::GetURL(GURL* url) const {
 
 const gfx::VectorIcon* BraveLocationBarModelDelegate::GetVectorIconOverride()
     const {
-#if BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
-  // For Brave Origin branded builds, use the branded product icon for
-  // chrome:// URLs instead of the omnibox product icon which uses the
-  // regular Brave branding.
+  // For chrome:// URLs (displayed as chakra://), show the Chakra icon
   GURL url;
   if (GetURL(&url) && url.SchemeIs(content::kChromeUIScheme)) {
-    return &kLeoBraveIconOnlyFaceIcon;
+    return &kChakraIcon;
   }
-#endif
 
   // Defer to the Chromium implementation first.
   const gfx::VectorIcon* parent_icon =

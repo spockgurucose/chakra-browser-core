@@ -5,6 +5,8 @@
 
 #include "chrome/browser/ui/views/side_panel/side_panel_util.h"
 
+#include "brave/browser/ui/views/side_panel/chakra/chakra_side_panel_coordinator.h"
+#include "brave/browser/ui/views/side_panel/meetings/meetings_side_panel_coordinator.h"
 #include "brave/browser/ui/views/side_panel/playlist/playlist_side_panel_coordinator.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 
@@ -45,4 +47,20 @@ void SidePanelUtil::PopulateGlobalEntries(Browser* browser,
         base::NullCallback()));
   }
 #endif
+
+  // Chakra unified interface (Chat + Terminal) - always enabled
+  if (auto* chakra_coordinator =
+          browser->GetFeatures().chakra_side_panel_coordinator()) {
+    LOG(INFO) << "[CHAKRA DEBUG] Registering Chakra side panel entry";
+    chakra_coordinator->CreateAndRegisterEntry(global_registry);
+    LOG(INFO) << "[CHAKRA DEBUG] Chakra side panel entry registered";
+  } else {
+    LOG(ERROR) << "[CHAKRA DEBUG] chakra_side_panel_coordinator() is NULL!";
+  }
+
+  // Meetings transcription panel - always enabled
+  if (auto* meetings_coordinator =
+          browser->GetFeatures().meetings_side_panel_coordinator()) {
+    meetings_coordinator->CreateAndRegisterEntry(global_registry);
+  }
 }

@@ -39,13 +39,20 @@ ChakraPanelUI::ChakraPanelUI(content::WebUI* web_ui)
   source->AddResourcePath("highlight.min.js", IDR_CHAKRA_PANEL_HIGHLIGHT_JS);
   source->AddResourcePath("hljs-github-dark.css", IDR_CHAKRA_PANEL_HIGHLIGHT_CSS);
 
+  // Knowledge Graph and Ambient Intelligence panels
+  source->AddResourcePath("graphology.min.js", IDR_CHAKRA_PANEL_GRAPHOLOGY_JS);
+  source->AddResourcePath("sigma.min.js", IDR_CHAKRA_PANEL_SIGMA_JS);
+  source->AddResourcePath("kg.js", IDR_CHAKRA_PANEL_KG_JS);
+  source->AddResourcePath("ambient.js", IDR_CHAKRA_PANEL_AMBIENT_JS);
+
   // CSP for WebSocket and HTTP connections to local servers
-  // Allow connections to bridge server (9223) and PTY server (7681)
+  // Allow connections to bridge server (9223), PTY WS (7681), and PTY HTTP (9225)
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::ConnectSrc,
       "connect-src 'self' "
       "ws://localhost:7681 wss://localhost:7681 "
       "http://localhost:9223 https://localhost:9223 "
+      "http://localhost:9225 https://localhost:9225 "
       "https://api.anthropic.com https://openrouter.ai;");
 
   // Allow unsafe-eval for xterm.js

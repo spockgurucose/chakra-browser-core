@@ -86,7 +86,10 @@ def copy_only_if_modified(src, dst):
 
     def file_hash(file_path):
         with open(file_path, "rb") as f:
-            return hashlib.file_digest(f, "sha256").digest()
+            h = hashlib.sha256()
+            while chunk := f.read(65536):
+                h.update(chunk)
+            return h.digest()
 
     if not os.path.exists(dst) or file_hash(src) != file_hash(dst):
         dest_dir = os.path.dirname(dst)

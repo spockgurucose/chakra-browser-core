@@ -7,6 +7,10 @@ import { scoped } from '$web-common/scoped_css'
 
 export const style = scoped.css`
   & {
+    /* Chakra Design System */
+    --color-concrete-deep: #1a1a1a;
+    --color-amber-glow: rgba(212, 165, 116, 0.15);
+
     position: fixed;
     inset: 0;
     z-index: 0;
@@ -38,7 +42,39 @@ export const style = scoped.css`
   }
 
   .color-background {
-    background: var(--ntp-background);
+    background: var(--ntp-background, var(--color-concrete-deep));
+
+    /* Chakra subtle ambient glow */
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(
+        ellipse at 70% 20%,
+        var(--color-amber-glow) 0%,
+        transparent 50%
+      );
+      pointer-events: none;
+    }
+
+    /* Subtle grid pattern */
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: 0.4;
+      pointer-events: none;
+    }
   }
 
   iframe {

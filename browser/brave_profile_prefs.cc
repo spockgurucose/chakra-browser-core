@@ -25,8 +25,11 @@
 #include "brave/components/brave_origin/pref_names.h"
 #include "brave/components/brave_perf_predictor/browser/p3a_bandwidth_savings_tracker.h"
 #include "brave/components/brave_perf_predictor/browser/perf_predictor_tab_helper.h"
+#include "brave/components/brave_rewards/core/buildflags/buildflags.h"
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
 #include "brave/components/brave_rewards/core/pref_names.h"
 #include "brave/components/brave_rewards/core/pref_registry.h"
+#endif
 #include "brave/components/brave_search/browser/brave_search_default_host.h"
 #include "brave/components/brave_search/common/brave_search_utils.h"
 #include "brave/components/brave_search_conversion/utils.h"
@@ -323,10 +326,12 @@ void RegisterProfilePrefsForMigration(
   registry->RegisterBooleanPref(kBraveSuggestedSiteSuggestionsEnabled, false);
 #endif
 
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
   // Added Feb 2023
   registry->RegisterBooleanPref(brave_rewards::prefs::kShowButton, true);
 
   brave_rewards::RegisterProfilePrefsForMigration(registry);
+#endif
 
 #if BUILDFLAG(ENABLE_BRAVE_NEWS)
   brave_news::p3a::prefs::RegisterProfileNewsMetricsPrefsForMigration(registry);
@@ -461,7 +466,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
   registry->RegisterBooleanPref(kNewTabPageShowClock, false);
   registry->RegisterStringPref(kNewTabPageClockFormat, "");
   registry->RegisterBooleanPref(kNewTabPageShowStats, true);
-  registry->RegisterBooleanPref(kNewTabPageShowRewards, true);
+  registry->RegisterBooleanPref(kNewTabPageShowRewards, false);
   registry->RegisterBooleanPref(kNewTabPageHideAllWidgets, false);
 
 #if BUILDFLAG(ENABLE_BRAVE_TALK)
@@ -570,7 +575,9 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
 #endif  // defined(TOOLKIT_VIEWS)
 
   brave_ads::RegisterProfilePrefs(registry);
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
   brave_rewards::RegisterProfilePrefs(registry);
+#endif
 
   webcompat_reporter::prefs::RegisterProfilePrefs(registry);
 

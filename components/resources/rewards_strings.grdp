@@ -390,13 +390,13 @@
     By enabling Rewards, you agree to the <ph name="TOS_LINK_BEGIN">$1</ph>Terms of Service<ph name="TOS_LINK_END">/$1</ph> and <ph name="PP_LINK_BEGIN">$2</ph>Privacy Policy<ph name="PP_LINK_END">/$2</ph>.
   </message>
   <message name="IDS_REWARDS_ONBOARDING_TEXT_ITEM_1" desc="" formatter_data="webui=BraveRewards">
-    Get paid for private ads you see in Brave
+    Get paid for private ads you see in Chakra
   </message>
   <message name="IDS_REWARDS_ONBOARDING_TEXT_ITEM_2" desc="" formatter_data="webui=BraveRewards">
     Get special benefits and discounts
   </message>
   <message name="IDS_REWARDS_ONBOARDING_TITLE" desc="">
-    Turn on Brave Rewards
+    Turn on Chakra Rewards
   </message>
 
   <!-- Rewards unsupported region notice -->

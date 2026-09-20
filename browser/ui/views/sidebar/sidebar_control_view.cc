@@ -6,6 +6,8 @@
 #include "brave/browser/ui/views/sidebar/sidebar_control_view.h"
 
 #include "base/check.h"
+#include "base/logging.h"
+#include "ui/events/event.h"
 #include "brave/app/brave_command_ids.h"
 #include "brave/browser/ui/brave_browser.h"
 #include "brave/browser/ui/color/brave_color_id.h"
@@ -77,6 +79,16 @@ SidebarControlView::SidebarControlView(Delegate* delegate,
       browser_->GetFeatures().sidebar_controller()->model());
   SetLayoutManager(std::make_unique<views::FlexLayout>())
       ->SetOrientation(views::LayoutOrientation::kVertical);
+}
+
+void SidebarControlView::OnEvent(ui::Event* event) {
+  LOG(INFO) << "[CHAKRA DEBUG] SidebarControlView::OnEvent - "
+            << "type=" << static_cast<int>(event->type())
+            << ", name=" << event->GetName()
+            << ", location=" << (event->IsLocatedEvent()
+                ? event->AsLocatedEvent()->location().ToString()
+                : "N/A");
+  View::OnEvent(event);
 }
 
 void SidebarControlView::OnThemeChanged() {
@@ -199,7 +211,9 @@ void SidebarControlView::AddChildViews() {
 }
 
 void SidebarControlView::OnButtonPressed(views::View* view) {
+  LOG(INFO) << "[CHAKRA DEBUG] SidebarControlView::OnButtonPressed called";
   if (view == sidebar_settings_view_) {
+    LOG(INFO) << "[CHAKRA DEBUG] Settings button pressed!";
     ShowSingletonTabOverwritingNTP(
         browser_,
         GURL("brave://settings?search=" +

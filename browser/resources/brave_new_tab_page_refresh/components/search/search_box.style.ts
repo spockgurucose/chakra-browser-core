@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { color, effect } from '@brave/leo/tokens/css/variables'
+/* Unused Leo imports removed - using Tadao Ando design tokens */
 import { scoped } from '$web-common/scoped_css'
 
 export const style = scoped.css`
@@ -11,8 +11,16 @@ export const style = scoped.css`
   & {
     --self-transition-duration: var(--search-transition-duration, 120ms);
 
+    /* Tadao Ando Design System */
+    --color-concrete: #2d2d2d;
+    --color-concrete-medium: #404040;
+    --color-concrete-light: #525252;
+    --color-warm-white: #f5f2ed;
+    --color-amber: #d4a574;
+    --color-amber-glow: #e8c49a;
+
     anchor-name: --search-box-anchor;
-    color: ${color.text.primary};
+    color: var(--color-warm-white);
     min-height: 48px;
   }
 
@@ -57,14 +65,23 @@ export const style = scoped.css`
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 8px;
+    padding: 12px 16px;
     border-radius: 12px;
-    background: ${color.container.background};
-    box-shadow: ${effect.elevation['03']};
-    color: ${color.text.primary};
+    background: var(--color-concrete);
+    border: 1px solid var(--color-concrete-medium);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    color: var(--color-warm-white);
+    transition: border-color var(--self-transition-duration),
+                box-shadow var(--self-transition-duration);
 
-    &:hover, &:focus-within {
-      box-shadow: ${effect.elevation['04']};
+    &:hover {
+      border-color: var(--color-concrete-light);
+    }
+
+    &:focus-within {
+      border-color: var(--color-amber);
+      box-shadow: 0 0 0 2px rgba(212, 165, 116, 0.2),
+                  0 4px 16px rgba(0, 0, 0, 0.2);
     }
   }
 
@@ -76,6 +93,11 @@ export const style = scoped.css`
     font: inherit;
     outline: none;
     background: inherit;
+    color: var(--color-warm-white);
+
+    &::placeholder {
+      color: var(--color-concrete-light);
+    }
   }
 
   .search-button {
@@ -86,12 +108,13 @@ export const style = scoped.css`
     border-radius: 4px;
     visibility: hidden;
     opacity: 0;
-    color: ${color.icon.secondary};
-
-    transition: opacity var(--self-transition-duration);
+    color: var(--color-concrete-light);
+    transition: opacity var(--self-transition-duration),
+                color var(--self-transition-duration);
 
     &:hover {
-      background-color: ${color.container.interactive};
+      background-color: var(--color-concrete-medium);
+      color: var(--color-amber);
     }
   }
 
@@ -112,10 +135,11 @@ export const style = scoped.css`
     visibility: hidden;
     opacity: 0;
 
-    border-radius: 16px;
-    background: ${color.container.background};
+    border-radius: 12px;
+    background: var(--color-concrete);
+    border: 1px solid var(--color-concrete-medium);
     overflow: clip;
-    box-shadow: ${effect.elevation['01']};
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 
     transition: opacity var(--self-transition-duration);
   }

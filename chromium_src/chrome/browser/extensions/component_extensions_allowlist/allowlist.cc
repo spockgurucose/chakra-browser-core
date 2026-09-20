@@ -10,13 +10,17 @@
 #undef IsComponentExtensionAllowlisted
 
 #include "brave/components/brave_extension/grit/brave_extension.h"
+#include "brave/components/kg_extension/grit/kg_extension.h"
 #include "components/grit/brave_components_resources.h"
 #include "extensions/common/constants.h"
 
 namespace extensions {
 
   bool IsComponentExtensionAllowlisted(const std::string& extension_id) {
-    const char* const kAllowed[] = {brave_extension_id};
+    const char* const kAllowed[] = {
+        brave_extension_id,
+        "nhpmdjhcjohcefakchpikfebfkppcfip"  // kg_extension (Chakra Radial Hub)
+    };
 
     for (const auto* id : kAllowed) {
       if (extension_id == id) {
@@ -31,6 +35,7 @@ namespace extensions {
     switch (manifest_resource_id) {
       // Please keep the list in alphabetical order.
       case IDR_BRAVE_EXTENSION:
+      case IDR_KG_EXTENSION:
         return true;
     }
 

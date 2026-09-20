@@ -14,8 +14,11 @@
 #include "base/feature_list.h"
 #include "brave/browser/brave_account/brave_account_service_factory.h"
 #include "brave/browser/brave_origin/brave_origin_service_factory.h"
-#include "brave/browser/brave_rewards/rewards_util.h"
 #include "brave/browser/email_aliases/email_aliases_service_factory.h"
+#include "brave/components/brave_rewards/core/buildflags/buildflags.h"
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
+#include "brave/browser/brave_rewards/rewards_util.h"
+#endif
 #include "brave/browser/resources/settings/grit/brave_settings_resources.h"
 #include "brave/browser/resources/settings/grit/brave_settings_resources_map.h"
 #include "brave/browser/shell_integrations/buildflags/buildflags.h"
@@ -227,8 +230,12 @@ void BraveSettingsUI::AddResources(content::WebUIDataSource* html_source,
       "isBlockElementFeatureEnabled",
       base::FeatureList::IsEnabled(
           brave_shields::features::kBraveShieldsElementPicker));
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
   html_source->AddBoolean("isBraveRewardsSupported",
                           brave_rewards::IsSupportedForProfile(profile));
+#else
+  html_source->AddBoolean("isBraveRewardsSupported", false);
+#endif
   html_source->AddBoolean(
       "areShortcutsSupported",
       base::FeatureList::IsEnabled(commands::features::kBraveCommands));

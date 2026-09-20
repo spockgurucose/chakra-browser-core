@@ -1,0 +1,20 @@
+# Copyright (c) 2024 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//brave/resources/brave_grit.gni")
+
+brave_grit("resources") {
+  source = "chakra_kg_resources.grd"
+  defines = []
+
+  outputs = [
+    "grit/chakra_kg_resources.h",
+    "grit/chakra_kg_resources_map.cc",
+    "grit/chakra_kg_resources_map.h",
+    "chakra_kg_resources.pak",
+  ]
+
+  output_dir = "$root_gen_dir/brave/browser/resources/chakra_kg"
+}

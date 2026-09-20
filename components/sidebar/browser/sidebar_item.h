@@ -34,11 +34,13 @@ struct SidebarItem {
 #if BUILDFLAG(ENABLE_AI_CHAT)
     kChatUI = 7,
 #endif
+    kChakra = 8,  // Unified Chakra interface (Chat + Terminal)
+    kMeetings = 9,  // Meeting transcription panel
   };
 
   // Count of built-in items based on enabled features.
   static constexpr size_t kBuiltInItemsCount =
-      5  // kWallet, kBookmarks, kReadingList, kHistory, kPlaylist
+      7  // kWallet, kBookmarks, kReadingList, kHistory, kPlaylist, kChakra, kMeetings
 #if BUILDFLAG(ENABLE_AI_CHAT)
       + 1  // kChatUI
 #endif

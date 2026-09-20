@@ -13,8 +13,11 @@
 #include "base/strings/strcat.h"
 #include "base/strings/string_util.h"
 #include "brave/browser/brave_ads/ads_service_factory.h"
+#include "brave/components/brave_rewards/core/buildflags/buildflags.h"
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
 #include "brave/browser/brave_rewards/rewards_service_factory.h"
 #include "brave/browser/brave_rewards/rewards_util.h"
+#endif
 #include "brave/browser/brave_wallet/asset_ratio_service_factory.h"
 #include "brave/browser/brave_wallet/brave_wallet_context_utils.h"
 #include "brave/browser/brave_wallet/brave_wallet_ipfs_service_factory.h"
@@ -22,7 +25,9 @@
 #include "brave/browser/brave_wallet/meld_integration_service_factory.h"
 #include "brave/browser/brave_wallet/simulation_service_factory.h"
 #include "brave/browser/brave_wallet/swap_service_factory.h"
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
 #include "brave/browser/ui/webui/brave_rewards/rewards_page_handler.h"
+#endif
 #include "brave/browser/ui/webui/brave_wallet/wallet_common_ui.h"
 #include "brave/components/brave_wallet/browser/asset_ratio_service.h"
 #include "brave/components/brave_wallet/browser/blockchain_registry.h"
@@ -100,8 +105,12 @@ WalletPanelUI::WalletPanelUI(content::WebUI* web_ui)
   source->AddBoolean(brave_wallet::mojom::kP3ACountTestNetworksLoadTimeKey,
                      base::CommandLine::ForCurrentProcess()->HasSwitch(
                          brave_wallet::mojom::kP3ACountTestNetworksSwitch));
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
   source->AddBoolean("rewardsFeatureEnabled",
                      brave_rewards::IsSupportedForProfile(profile));
+#else
+  source->AddBoolean("rewardsFeatureEnabled", false);
+#endif
   source->AddBoolean("walletDebug", brave_wallet::IsWalletDebugEnabled());
   content::URLDataSource::Add(profile,
                               std::make_unique<SanitizedImageSource>(profile));
@@ -120,6 +129,7 @@ void WalletPanelUI::BindInterface(
   panel_factory_receiver_.Bind(std::move(receiver));
 }
 
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
 void WalletPanelUI::BindInterface(
     mojo::PendingReceiver<brave_rewards::mojom::RewardsPageHandler> receiver) {
   auto* profile = Profile::FromWebUI(web_ui());
@@ -131,6 +141,7 @@ void WalletPanelUI::BindInterface(
       brave_ads::AdsServiceFactory::GetForProfile(profile), nullptr,
       profile->GetPrefs());
 }
+#endif
 
 void WalletPanelUI::CreatePanelHandler(
     mojo::PendingReceiver<brave_wallet::mojom::PanelHandler> panel_receiver,

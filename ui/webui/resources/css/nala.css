@@ -113,3 +113,95 @@ html:not(#z) {
   --leo-color-primitive-tertiary-98: var(--color-ref-tertiary98);
   --leo-color-primitive-tertiary-99: var(--color-ref-tertiary99);
 }
+
+/* =============================================================================
+ * Chakra Browser - tasm.ai Design System
+ * Tadao Ando-Inspired Minimalism: Light, Concrete, Sacred Geometry
+ * ============================================================================= */
+
+html[data-test-id="brave-new-tab-page"]:not(#z) {
+  /* -------------------------------------------------------------------------
+   * Tadao Ando Color Palette
+   * Inspired by concrete, natural light, and amber warmth
+   * ------------------------------------------------------------------------- */
+
+  /* Concrete Deep - Primary backgrounds */
+  --color-concrete-deep: #1a1a1a;
+  /* Concrete - Secondary backgrounds, cards */
+  --color-concrete: #2d2d2d;
+  /* Concrete Medium - Borders, dividers */
+  --color-concrete-medium: #404040;
+  /* Concrete Light - Secondary text */
+  --color-concrete-light: #525252;
+  /* Warm White - Primary text */
+  --color-warm-white: #f5f2ed;
+  /* Cream - Secondary text, borders */
+  --color-cream: #e8e4dc;
+  /* Amber - Primary accent, interactive */
+  --color-amber: #d4a574;
+  /* Amber Glow - Hover states, highlights */
+  --color-amber-glow: #e8c49a;
+  /* Amber Deep - Active states */
+  --color-amber-deep: #b8956a;
+
+  /* -------------------------------------------------------------------------
+   * Leo Token Overrides
+   * Map Brave Leo design tokens to Tadao Ando palette
+   * ------------------------------------------------------------------------- */
+
+  /* Page & Container Backgrounds */
+  --leo-color-page-background: var(--color-concrete-deep);
+  --leo-color-container-background: var(--color-concrete);
+  --leo-color-container-highlight: var(--color-concrete-medium);
+  --leo-color-container-interactive: var(--color-concrete);
+
+  /* Text Colors */
+  --leo-color-text-primary: var(--color-warm-white);
+  --leo-color-text-secondary: var(--color-cream);
+  --leo-color-text-tertiary: var(--color-concrete-light);
+
+  /* Primary Accent Colors (Amber) */
+  --leo-color-primary-default: var(--color-amber);
+  --leo-color-primary-hover: var(--color-amber-glow);
+  --leo-color-primary-active: var(--color-amber-deep);
+
+  /* Dividers & Borders */
+  --leo-color-divider: var(--color-concrete-medium);
+  --leo-color-divider-subtle: var(--color-concrete-medium);
+
+  /* Icon Colors */
+  --leo-color-icon-default: var(--color-warm-white);
+  --leo-color-icon-secondary: var(--color-cream);
+
+  /* Material/Surface Colors */
+  --leo-color-material-thin: var(--color-concrete);
+}
+
+/* Scrollbar Styling for NTP */
+html[data-test-id="brave-new-tab-page"] {
+  scrollbar-color: var(--color-concrete-medium, #404040) var(--color-concrete-deep, #1a1a1a);
+  scrollbar-width: thin;
+}
+
+html[data-test-id="brave-new-tab-page"]::-webkit-scrollbar {
+  width: 8px;
+}
+
+html[data-test-id="brave-new-tab-page"]::-webkit-scrollbar-track {
+  background: var(--color-concrete-deep, #1a1a1a);
+}
+
+html[data-test-id="brave-new-tab-page"]::-webkit-scrollbar-thumb {
+  background: var(--color-concrete-medium, #404040);
+  border-radius: 4px;
+}
+
+html[data-test-id="brave-new-tab-page"]::-webkit-scrollbar-thumb:hover {
+  background: var(--color-concrete-light, #525252);
+}
+
+/* Text Selection Styling */
+html[data-test-id="brave-new-tab-page"] ::selection {
+  background: rgba(212, 165, 116, 0.3);
+  color: var(--color-warm-white, #f5f2ed);
+}

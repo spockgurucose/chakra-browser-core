@@ -10,7 +10,10 @@
 #include "brave/browser/brave_ads/ads_service_factory.h"
 #include "brave/components/brave_ads/core/browser/service/ads_service.h"
 #include "brave/components/brave_ads/core/public/prefs/pref_names.h"
+#include "brave/components/brave_rewards/core/buildflags/buildflags.h"
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
 #include "brave/components/brave_rewards/core/pref_names.h"
+#endif
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/common/chrome_isolated_world_ids.h"
 #include "components/prefs/pref_service.h"
@@ -117,20 +120,28 @@ void AdsTabHelper::SetAdsServiceForTesting(AdsService* const ads_service) {
 }
 
 bool AdsTabHelper::UserHasJoinedBraveRewards() const {
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
   const PrefService* const prefs =
       Profile::FromBrowserContext(web_contents()->GetBrowserContext())
           ->GetPrefs();
 
   return prefs->GetBoolean(brave_rewards::prefs::kEnabled);
+#else
+  return false;
+#endif
 }
 
 bool AdsTabHelper::UserHasOptedInToNotificationAds() const {
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
   const PrefService* const prefs =
       Profile::FromBrowserContext(web_contents()->GetBrowserContext())
           ->GetPrefs();
 
   return prefs->GetBoolean(brave_rewards::prefs::kEnabled) &&
          prefs->GetBoolean(prefs::kOptedInToNotificationAds);
+#else
+  return false;
+#endif
 }
 
 bool AdsTabHelper::IsVisible() const {

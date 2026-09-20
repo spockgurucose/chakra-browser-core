@@ -3181,8 +3181,8 @@ If you don't accept this request, VPN will not reconnect and your internet conne
     <message name="IDS_BRAVE_WALLET_SELECT_ALL" desc="Action title for select all button">
       Select all
     </message>
-    <message name="IDS_MENU_BRAVE_LEO" desc="Brave AI menu item text">
-      Leo AI
+    <message name="IDS_MENU_BRAVE_LEO" desc="Chakra AI menu item text">
+      Chakra AI
     </message>
     <message name="IDS_MENU_ORIGIN" desc="Brave Origin settings menu item text">
       Origin
@@ -3199,8 +3199,8 @@ If you don't accept this request, VPN will not reconnect and your internet conne
     <message name="IDS_ORIGIN_EMAIL_ALIASES_TOGGLE" desc="Brave Origin email aliases toggle title">
       Email aliases
     </message>
-    <message name="IDS_ORIGIN_LEO_AI_TOGGLE" desc="Brave Origin Leo AI toggle title">
-      Leo AI
+    <message name="IDS_ORIGIN_LEO_AI_TOGGLE" desc="Chakra AI toggle title">
+      Chakra AI
     </message>
     <message name="IDS_ORIGIN_NEWS_TOGGLE" desc="Brave Origin News toggle title">
       News
@@ -3224,7 +3224,7 @@ If you don't accept this request, VPN will not reconnect and your internet conne
       This feature is enabled because you opted into it
     </message>
     <message name="IDS_ORIGIN_DESCRIPTION_TEXT" desc="Brave Origin description text explaining the subscription">
-      Brave Origin is a subscription-based way to disable the revenue-generating features that otherwise support Brave as a business. Brave Origin subscribers will continue to benefit from our industry-leading privacy, adblock, and speed (via Brave Shields), as well as regular software updates, Chromium patches, and security and privacy improvements. They'll also unlock the option to disable features like Brave Leo, News, Rewards, Wallet, VPN, Web3 domains, and more.&lt;br/&gt;&lt;br/&gt;Subscribers will see a new control panel in the browser settings menu. Existing features—as well as any new features we ship in the future—would appear here, and be toggled off by default.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Note: Brave Origin will not disable browser features that you currently use, and will not affect Brave Search features or Brave Search Ads.&lt;/b&gt;
+      Brave Origin is a subscription-based way to disable the revenue-generating features that otherwise support Brave as a business. Brave Origin subscribers will continue to benefit from our industry-leading privacy, adblock, and speed (via Brave Shields), as well as regular software updates, Chromium patches, and security and privacy improvements. They'll also unlock the option to disable features like Chakra AI, News, Rewards, Wallet, VPN, Web3 domains, and more.&lt;br/&gt;&lt;br/&gt;Subscribers will see a new control panel in the browser settings menu. Existing features—as well as any new features we ship in the future—would appear here, and be toggled off by default.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Note: Brave Origin will not disable browser features that you currently use, and will not affect Brave Search features or Brave Search Ads.&lt;/b&gt;
     </message>
     <message name="IDS_LINK_SUBSCRIPTION_TITLE_ORIGIN" desc="Brave Origin link subscription settings title text">
       Link purchase to your Brave account
@@ -3247,59 +3247,59 @@ If you don't accept this request, VPN will not reconnect and your internet conne
     <message name="IDS_BRAVE_WALLET_REQUEST_ID" desc="Sign in with Brave Wallet Request ID label">
       Request ID
     </message>
-    <message name="IDS_LEO_SUMMARY" desc="Title for Leo options.">
-      Leo is an AI-powered smart assistant, built right into the browser
+    <message name="IDS_LEO_SUMMARY" desc="Title for Chakra AI options.">
+      Chakra AI is an AI-powered smart assistant, built right into the browser
     </message>
-    <message name="IDS_LEO_HISTORY_PREF" desc="Title for Leo history preference.">
+    <message name="IDS_LEO_HISTORY_PREF" desc="Title for Chakra AI history preference.">
       Store my conversation history
     </message>
-    <message name="IDS_LEO_AUTOCOMPLETE_PREF" desc="Title for Leo Autocomplete suggestions.">
+    <message name="IDS_LEO_AUTOCOMPLETE_PREF" desc="Title for Chakra AI Autocomplete suggestions.">
       Show autocomplete suggestions in address bar
     </message>
-    <message name="IDS_LEO_QUICK_SEARCH_ENGINE_PREF" desc="Title for Leo Quick Search Engine preference.">
+    <message name="IDS_LEO_QUICK_SEARCH_ENGINE_PREF" desc="Title for Chakra AI Quick Search Engine preference.">
       Show in quick search engines bar
     </message>
-    <message name="IDS_LEO_QUICK_SEARCH_ENGINE_SUMMARY" desc="Summary for Leo Quick Search Engine preference.">
-      Enables a shortcut to launch Leo from the quick search engines bar.
+    <message name="IDS_LEO_QUICK_SEARCH_ENGINE_SUMMARY" desc="Summary for Chakra AI Quick Search Engine preference.">
+      Enables a shortcut to launch Chakra AI from the quick search engines bar.
     </message>
-    <message name="IDS_LEO_RESET_DATA" desc="Title for Leo Reset and clear data option.">
-      Delete all Leo AI conversation data
+    <message name="IDS_LEO_RESET_DATA" desc="Title for Chakra AI Reset and clear data option.">
+      Delete all Chakra AI conversation data
     </message>
-    <message name="IDS_BRAVE_LEO_RESET_CONFIRMATION" desc="Title for preference to reset Leo.">
-      Resetting Leo AI will require you to opt-in to use Brave Leo AI in the future and will also clear your chat history. Clearing your chat history will delete all your previous conversations with Brave Leo AI. This action can't be undone.
+    <message name="IDS_BRAVE_LEO_RESET_CONFIRMATION" desc="Title for preference to reset Chakra AI.">
+      Resetting Chakra AI will require you to opt-in to use Chakra AI in the future and will also clear your chat history. Clearing your chat history will delete all your previous conversations with Chakra AI. This action can't be undone.
     </message>
-    <message name="IDS_LEO_CLEAR_HISTORY_TITLE" desc="Title for confirmation dialog to clear Leo history.">
+    <message name="IDS_LEO_CLEAR_HISTORY_TITLE" desc="Title for confirmation dialog to clear Chakra AI history.">
       Clear chat history
     </message>
-    <message name="IDS_BRAVE_LEO_CLEAR_HISTORY_CONFIRMATION" desc="Confirmation text for clearing Leo history.">
+    <message name="IDS_BRAVE_LEO_CLEAR_HISTORY_CONFIRMATION" desc="Confirmation text for clearing Chakra AI history.">
       Disabling conversation storage will permanently erase all previously stored conversations. This action cannot be undone.
     </message>
-    <message name="IDS_BRAVE_LEO_CONFIRM_TEXT" desc="Text for Leo confirm button text.">
+    <message name="IDS_BRAVE_LEO_CONFIRM_TEXT" desc="Text for Chakra AI confirm button text.">
       Confirm
     </message>
-    <message name="IDS_LINK_SUBSCRIPTION_TITLE_LEO" desc="Brave Leo link subscription settings title text">
+    <message name="IDS_LINK_SUBSCRIPTION_TITLE_LEO" desc="Chakra AI link subscription settings title text">
       Link purchase to your Brave account
     </message>
-    <message name="IDS_LINK_SUBSCRIPTION_SUMMARY_LEO" desc="Brave Leo link subscription settings summary">
-      Link your Play Store purchase to your Brave account to use Brave Leo on other devices.
+    <message name="IDS_LINK_SUBSCRIPTION_SUMMARY_LEO" desc="Chakra AI link subscription settings summary">
+      Link your Play Store purchase to your Brave account to use Chakra AI on other devices.
     </message>
-    <message name="IDS_MANAGE_SUBSCRIPTION_LEO" desc="Brave Leo settings section text">
+    <message name="IDS_MANAGE_SUBSCRIPTION_LEO" desc="Chakra AI settings section text">
       Manage Subscription
     </message>
-    <message name="IDS_BRAVE_LEO_PREMIUM" desc="Title for Brave Leo plans dialog">
-      Leo AI Premium
+    <message name="IDS_BRAVE_LEO_PREMIUM" desc="Title for Chakra AI plans dialog">
+      Chakra AI Premium
     </message>
-    <message name="IDS_ONE_YEAR_SUBSCRIPTION" desc="Brave Leo and Origin yearly plan text">
+    <message name="IDS_ONE_YEAR_SUBSCRIPTION" desc="Chakra AI and Origin yearly plan text">
       One year
     </message>
-    <message name="IDS_YEARLY_SUBSCRIPTION_LEO_BEST_VALUE" desc="Brave Leo yearly plan best value text">
+    <message name="IDS_YEARLY_SUBSCRIPTION_LEO_BEST_VALUE" desc="Chakra AI yearly plan best value text">
       BEST VALUE
     </message>
-    <message name="IDS_MONTHLY_SUBSCRIPTION_LEO" desc="Brave Leo monthly plan text">
+    <message name="IDS_MONTHLY_SUBSCRIPTION_LEO" desc="Chakra AI monthly plan text">
       Monthly
     </message>
-    <message name="IDS_ASK_LEO_AUTO_SUGGESTION" desc="Omnibox Brave Leo auto suggestion description">
-      Ask Leo AI
+    <message name="IDS_ASK_LEO_AUTO_SUGGESTION" desc="Omnibox Chakra AI auto suggestion description">
+      Ask Chakra AI
     </message>
     <!-- Start of Playlist strings -->
     <message name="IDS_REMEMBER_FILE_PLAYBACK_POSITION" desc="Remember file playback position title for playlist settings">
@@ -3483,49 +3483,49 @@ If you don't accept this request, VPN will not reconnect and your internet conne
       Up next
     </message>
     <!-- End of Playlist strings -->
-    <message name="IDS_LEO_UNLEASH_POWER" desc="Title for Brave Leo subscription purchase">
-      Unleash Leo AI's full powers with Premium:
+    <message name="IDS_LEO_UNLEASH_POWER" desc="Title for Chakra AI subscription purchase">
+      Unleash Chakra AI's full powers with Premium:
     </message>
-    <message name="IDS_LEO_TIP_EXPLORE_TITLE" desc="Title for Brave Leo subscription Explore tip">
+    <message name="IDS_LEO_TIP_EXPLORE_TITLE" desc="Title for Chakra AI subscription Explore tip">
       Explore different AI models
     </message>
-    <message name="IDS_LEO_TIP_EXPLORE_DESCRIPTION" desc="Description for Brave Leo subscription Explore tip">
+    <message name="IDS_LEO_TIP_EXPLORE_DESCRIPTION" desc="Description for Chakra AI subscription Explore tip">
       Priority access to powerful models with different skills.
     </message>
-    <message name="IDS_LEO_TIP_UNLOCK_TITLE" desc="Title for Brave Leo subscription Unlock tip">
+    <message name="IDS_LEO_TIP_UNLOCK_TITLE" desc="Title for Chakra AI subscription Unlock tip">
       Unlock your creativity
     </message>
-    <message name="IDS_LEO_TIP_UNLOCK_DESCRIPTION" desc="Description for Brave Leo subscription Unlock tip">
+    <message name="IDS_LEO_TIP_UNLOCK_DESCRIPTION" desc="Description for Chakra AI subscription Unlock tip">
       Access models better suited for creative tasks and content generation.
     </message>
-    <message name="IDS_LEO_TIP_STAY_TITLE" desc="Title for Brave Leo subscription Stay on topic tip">
+    <message name="IDS_LEO_TIP_STAY_TITLE" desc="Title for Chakra AI subscription Stay on topic tip">
       Stay on topic
     </message>
-    <message name="IDS_LEO_TIP_STAY_DESCRIPTION" desc="Description for Brave Leo subscription Stay on topic tip">
+    <message name="IDS_LEO_TIP_STAY_DESCRIPTION" desc="Description for Chakra AI subscription Stay on topic tip">
       Get more accurate answers for more nuanced conversations.
     </message>
-    <message name="IDS_LEO_TIP_CHAT_TITLE" desc="Title for Brave Leo subscription Chat for longer tip">
+    <message name="IDS_LEO_TIP_CHAT_TITLE" desc="Title for Chakra AI subscription Chat for longer tip">
       Chat for longer
     </message>
-    <message name="IDS_LEO_TIP_CHAT_DESCRIPTION" desc="Description for Brave Leo subscription Chat for longer tip">
+    <message name="IDS_LEO_TIP_CHAT_DESCRIPTION" desc="Description for Chakra AI subscription Chat for longer tip">
       Get higher rate limits for longer conversations.
     </message>
-    <message name="IDS_LEO_SUBSCRIPTION_DISCLAIMER" desc="Disclaimer for Brave Leo subscription">
+    <message name="IDS_LEO_SUBSCRIPTION_DISCLAIMER" desc="Disclaimer for Chakra AI subscription">
       All subscriptions are auto-renewed but can be\ncancelled at any time before renewal.
     </message>
-    <message name="IDS_LEO_SUBSCRIPTION_TRY_FREE_TRIAL" desc="Try free trial now button for Brave Leo subscription">
+    <message name="IDS_LEO_SUBSCRIPTION_TRY_FREE_TRIAL" desc="Try free trial now button for Chakra AI subscription">
       Try 7 days free
     </message>
-    <message name="IDS_LEO_SUBSCRIPTION_PREF" desc="Brave Leo Subscription section">
+    <message name="IDS_LEO_SUBSCRIPTION_PREF" desc="Chakra AI Subscription section">
       Subscription
     </message>
-    <message name="IDS_LEO_DEFAULT_MODEL_PREF" desc="Title for Leo Default Model settings.">
+    <message name="IDS_LEO_DEFAULT_MODEL_PREF" desc="Title for Chakra AI Default Model settings.">
       Default model for new conversations
     </message>
-    <message name="IDS_LEO_DEFAULT_MODEL_PREF_SCREEN" desc="Title for Leo Default Model settings screen.">
+    <message name="IDS_LEO_DEFAULT_MODEL_PREF_SCREEN" desc="Title for Chakra AI Default Model settings screen.">
       Default model
     </message>
-    <message name="IDS_LEO_GO_PREMIUM_PREF" desc="Title for Leo Go premium settings.">
+    <message name="IDS_LEO_GO_PREMIUM_PREF" desc="Title for Chakra AI Go premium settings.">
       Go Premium
     </message>
     <!-- Secure DNS settings -->
@@ -3611,10 +3611,10 @@ If you don't accept this request, VPN will not reconnect and your internet conne
     <message name="IDS_BRAVE_SHRED_DATA_DIALOG_OK_BUTTON_TEXT" desc="Shred data confirmation dialog OK button text">
       Shred data
     </message>
-     <message name="IDS_BRAVE_CLEAR_AI_HISTORY_TITLE" desc="A title to delete Leo AI history">
-      Leo AI
+     <message name="IDS_BRAVE_CLEAR_AI_HISTORY_TITLE" desc="A title to delete Chakra AI history">
+      Chakra AI
     </message>
-    <message name="IDS_BRAVE_CLEAR_AI_HISTORY_SUMMARY" desc="A summary to delete Leo AI history">
+    <message name="IDS_BRAVE_CLEAR_AI_HISTORY_SUMMARY" desc="A summary to delete Chakra AI history">
       Chat history
     </message>
     <message name="IDS_SAFEBROWSING_ERRORS_PREF" desc="A preferences to show Safe Browsing errors">
